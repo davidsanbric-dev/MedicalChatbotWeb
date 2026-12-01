@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
-import { ApiError, streamAgent, streamChat } from '@/lib/api';
+import { ApiError, streamAgent, streamChat, type ConditionSource } from '@/lib/api';
 import { useToastStore } from '@/stores/toast-store';
 
 export type ChatStage = 'rephrasing' | 'retrieving' | 'found' | 'answering' | 'deciding';
@@ -20,10 +20,10 @@ export interface ChatMessage {
   status: 'streaming' | 'done' | 'error';
   stage?: ChatStage;
   passages?: number;
-  /** Agent answers only: the tools it called, the handoff it opened, the conditions it cited. */
+  /** Agent answers only: the tools it called, the handoff it opened, the condition pages it cited. */
   tools?: ToolCall[];
   handoff?: { id: string; urgency: string };
-  sources?: string[];
+  sources?: ConditionSource[];
   /** What list_conditions returned, shown as a list under the answer. */
   conditions?: string[];
 }
@@ -137,6 +137,17 @@ export const useChatStore = create<ChatState>()(
     {
       name: 'medical-rag-chat',
       storage: createJSONStorage(() => sessionStorage),
+      // v1: sources became { name, url } objects; older ones were bare names.
+      version: 1,
+      migrate: (persisted, version) => {
+        const state = persisted as { messages?: { sources?: unknown[] }[] };
+        if (version < 1) {
+          for (const m of state.messages ?? []) {
+            m.sources = m.sources?.map((s) => (typeof s === 'string' ? { name: s, url: null } : s));
+          }
+        }
+        return state as ChatState;
+      },
       partialize: (s) => ({
         sessionId: s.sessionId,
         mode: s.mode,
