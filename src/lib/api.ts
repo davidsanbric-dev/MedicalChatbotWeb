@@ -75,6 +75,7 @@ export const AgentEvent = z.union([
   z.object({ tool: z.string(), args: z.record(z.string(), z.unknown()) }),
   z.object({ handoff: HandoffTicket }),
   z.object({ conditions: z.array(z.string()) }),
+  z.object({ token: z.string() }),
   z.object({ answer: z.string(), sources: z.array(ConditionSource) }),
   z.object({ error: z.string() }),
 ]);
