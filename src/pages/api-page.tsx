@@ -174,6 +174,8 @@ export function ApiPage() {
                 label="POST /agent/stream · text/event-stream"
                 code={`data: {"tool": "search_knowledge_base",
        "args": {"query": "plantar fasciitis treatment"}}
+data: {"token": "Treatment options"}
+…
 data: {"answer": "Treatment options for plantar fasciitis
        may include…", "sources": [{"name": "Plantar fasciitis",
        "url": "https://patients.amwell.com/conditions/plantar-fasciitis"}]}

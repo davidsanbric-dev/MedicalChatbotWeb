@@ -107,6 +107,8 @@ export const useChatStore = create<ChatState>()(
               patchLast({ content: streamed || 'No answer was received.', status: streamed ? 'done' : 'error' });
             }
           } catch (err) {
+            // Agent answers stream straight into the message, not into `streamed`.
+            streamed ||= get().messages.at(-1)?.content ?? '';
             const aborted = err instanceof DOMException && err.name === 'AbortError';
             // A rate limit is not an outage: show the API's own explanation.
             const limited = err instanceof ApiError && err.status === 429;
@@ -157,7 +159,11 @@ export const useChatStore = create<ChatState>()(
   ),
 );
 
-/** One agent turn: tool calls arrive as they happen, then the whole answer at once. */
+/**
+ * One agent turn: tool calls arrive as they happen, the answer token by token, then whole.
+ * Text the model wrote before calling a tool ("Let me look that up") isn't the answer:
+ * the tool event that follows clears it.
+ */
 async function runAgent(
   text: string,
   sessionId: string,
@@ -167,7 +173,9 @@ async function runAgent(
 ) {
   for await (const event of streamAgent(text, sessionId, signal)) {
     if ('tool' in event) {
-      patchLast({ tools: [...(last()?.tools ?? []), { name: event.tool, args: event.args }] });
+      patchLast({ content: '', tools: [...(last()?.tools ?? []), { name: event.tool, args: event.args }] });
+    } else if ('token' in event) {
+      patchLast({ content: (last()?.content ?? '') + event.token, stage: 'answering' });
     } else if ('handoff' in event) {
       patchLast({ handoff: event.handoff });
       useToastStore.getState().push(event.handoff);
