@@ -66,12 +66,16 @@ export const HandoffTicket = z.object({
 });
 export type HandoffTicket = z.infer<typeof HandoffTicket>;
 
+/** A condition page an answer drew on (ConditionSource in app/schemas.py); url is null if it wasn't saved. */
+export const ConditionSource = z.object({ name: z.string(), url: z.string().url().nullable() });
+export type ConditionSource = z.infer<typeof ConditionSource>;
+
 /** Events emitted by POST /agent/stream (AgentService.stream in app/services/agent.py). */
 export const AgentEvent = z.union([
   z.object({ tool: z.string(), args: z.record(z.string(), z.unknown()) }),
   z.object({ handoff: HandoffTicket }),
   z.object({ conditions: z.array(z.string()) }),
-  z.object({ answer: z.string(), sources: z.array(z.string()) }),
+  z.object({ answer: z.string(), sources: z.array(ConditionSource) }),
   z.object({ error: z.string() }),
 ]);
 export type AgentEvent = z.infer<typeof AgentEvent>;

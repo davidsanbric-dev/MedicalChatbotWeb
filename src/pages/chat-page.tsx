@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { clsx } from 'clsx';
-import { ArrowUp, BookOpen, Headset, Info, ListChecks, Loader2, RotateCcw, Search, Square, Stethoscope, User, Wrench } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, BookOpen, Headset, Info, ListChecks, Loader2, RotateCcw, Search, Square, Stethoscope, User, Wrench } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -316,11 +316,26 @@ function MessageRow({ message: m, onAsk }: { message: ChatMessage; onAsk: (q: st
         {m.sources && m.sources.length > 0 && (
           <p className="mt-3 flex flex-wrap items-center gap-1.5 text-xs text-muted">
             From:
-            {m.sources.map((source) => (
-              <span key={source} className="rounded-md border border-line bg-surface-2 px-2 py-0.5 text-ink-2">
-                {source}
-              </span>
-            ))}
+            {m.sources.map(({ name, url }) => {
+              const chip = 'rounded-md border border-line bg-surface-2 px-2 py-0.5 text-ink-2';
+              return url ? (
+                <a
+                  key={name}
+                  href={url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={`Open the ${name} page`}
+                  className={clsx(chip, 'inline-flex items-center gap-0.5 transition-colors hover:border-line-strong hover:text-ink')}
+                >
+                  {name}
+                  <ArrowUpRight className="size-3" aria-hidden />
+                </a>
+              ) : (
+                <span key={name} className={chip}>
+                  {name}
+                </span>
+              );
+            })}
           </p>
         )}
       </div>

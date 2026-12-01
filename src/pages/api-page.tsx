@@ -175,7 +175,8 @@ export function ApiPage() {
                 code={`data: {"tool": "search_knowledge_base",
        "args": {"query": "plantar fasciitis treatment"}}
 data: {"answer": "Treatment options for plantar fasciitis
-       may include…", "sources": ["Plantar fasciitis"]}
+       may include…", "sources": [{"name": "Plantar fasciitis",
+       "url": "https://patients.amwell.com/conditions/plantar-fasciitis"}]}
 
 # asking for a person
 data: {"tool": "request_human_handoff",
