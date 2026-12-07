@@ -10,6 +10,24 @@ import { PageAnatomy } from '@/components/viz/page-anatomy';
 import { snapshot, type Condition } from '@/data/snapshot';
 
 const ScraperScene = lazy(() => import('@/components/three/scenes/scraper-scene'));
+
+/**
+ * A dotted field path that wraps after its dots (`onlineDiagnosingAndTreating.` /
+ * `heading`) instead of overflowing into the next column: a path has no spaces.
+ */
+function FieldPath({ path }: { path: string }) {
+  const parts = path.split('.');
+  return parts.map((part, i) => (
+    <span key={i}>
+      {part}
+      {i < parts.length - 1 && (
+        <>
+          .<wbr />
+        </>
+      )}
+    </span>
+  ));
+}
 const s = snapshot;
 
 const STEPS: StoryStep[] = [
@@ -96,9 +114,14 @@ export function ScraperPage() {
           content: (
             <Card className="divide-y divide-line">
               {MAPPING.map((m) => (
-                <div key={m.field} className="grid grid-cols-1 gap-1 px-4 py-3 md:grid-cols-[minmax(0,14rem)_minmax(0,16rem)_1fr] md:gap-4">
+                <div key={m.field} className="grid grid-cols-1 gap-1 px-4 py-3 md:grid-cols-[minmax(0,13rem)_minmax(0,18rem)_1fr] md:gap-4">
                   <span className="font-mono text-[13px] text-scraper">{m.selector}</span>
-                  <span className="font-mono text-[13px] text-ink">→ {m.field}</span>
+                  <span className="flex gap-1.5 font-mono text-[13px] text-ink">
+                    <span aria-hidden>→</span>
+                    <span className="min-w-0 [overflow-wrap:anywhere]">
+                      <FieldPath path={m.field} />
+                    </span>
+                  </span>
                   <span className="text-sm text-ink-2">{m.note}</span>
                 </div>
               ))}
