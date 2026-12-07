@@ -280,7 +280,7 @@ function Process({ step }: { step: number }) {
           {[[-0.12, -0.06], [0.08, 0.1], [0.15, -0.09], [-0.03, 0.04]].map(([x, z], i) => (
             <mesh key={i} position={[x, 0.065, z]}>
               <boxGeometry args={[0.05, 0.03, 0.05]} />
-              <meshStandardMaterial color="#59636e" />
+              <meshStandardMaterial color={C.slate} />
             </mesh>
           ))}
         </group>
@@ -294,7 +294,7 @@ function Process({ step }: { step: number }) {
       ))}
 
       <group ref={blade} position={[CUT_X, PLATFORM_H + 1.08, BELT_Z]}>
-        <RBox size={[0.05, 0.36, 0.86]} radius={0.015} color="#e6edf5" />
+        <RBox size={[0.05, 0.36, 0.86]} radius={0.015} color={C.paper} />
       </group>
 
       {DOCS.map((d, i) => (

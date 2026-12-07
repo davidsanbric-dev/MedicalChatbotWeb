@@ -6,7 +6,7 @@ import { LAYERS } from '@/data/layers';
 import { snapshot } from '@/data/snapshot';
 import { useReducedMotion } from '@/hooks/use-media';
 import { fmt } from '@/lib/format';
-import { C, bump, ease, rand, win, aroundX, type SceneLabel, type Vec3 } from '../constants';
+import { bump, ease, rand, win, aroundX, useSceneTheme, type SceneLabel, type Vec3 } from '../constants';
 import { Belt, Bubble, Dot, NeighborStation, PLATFORM_H, PageSheet, Platform, RBox, RecordCard } from '../parts';
 import { FocusRing, NeighborTag, SceneNote, ZoneTag } from '../scene-kit';
 import { Stage } from '../stage';
@@ -46,7 +46,7 @@ export default function DatabaseScene({ step }: { step: number }) {
               {name}
             </ZoneTag>
           ) : (
-            <span className="rounded-full border border-line bg-page/70 px-2.5 py-0.5 text-xs text-ink-2">{name}</span>
+            <span className="rounded-full border border-line bg-page/75 px-2.5 py-0.5 text-xs font-medium text-muted backdrop-blur-sm">{name}</span>
           )}
           <span className="font-mono text-[10px] text-muted sm:text-[11px]">
             {table}
@@ -139,11 +139,12 @@ function note(forStep: number, step: number, x: number, children: ReactNode): Sc
 /** A glass cylinder with colored rims; contents sit inside. */
 function Tank({ id, children }: { id: TankId; children: ReactNode }) {
   const t = TANKS[id];
+  const theme = useSceneTheme();
   return (
     <group position={[t.x, BASE, TANK_Z]}>
       <mesh position={[0, 0.04, 0]} receiveShadow>
         <cylinderGeometry args={[t.r + 0.06, t.r + 0.1, 0.08, 48]} />
-        <meshStandardMaterial color="#223040" />
+        <meshStandardMaterial color={theme.plinth} />
       </mesh>
       {children}
       <mesh position={[0, t.h / 2 + 0.06, 0]}>
@@ -260,6 +261,7 @@ function Flows() {
 
 /** Passage → clean record → raw record → original page, as moving dashed threads. */
 function Lineage() {
+  const theme = useSceneTheme();
   const lines = useRef<({ material: { dashOffset: number } } | null)[]>([]);
   useFrame((_, dt) => {
     lines.current.forEach((l) => {
@@ -281,7 +283,7 @@ function Lineage() {
           start={p}
           end={q}
           mid={mid(p, q, i === 2 ? 0.45 : 0.7)}
-          color={C.ink}
+          color={theme.bright}
           lineWidth={2.2}
           dashed
           dashSize={0.12}
@@ -291,12 +293,12 @@ function Lineage() {
       <group position={a}>
         <mesh>
           <sphereGeometry args={[0.07, 16, 16]} />
-          <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={1.2} />
+          <meshStandardMaterial color={theme.bright} emissive={theme.bright} emissiveIntensity={theme.brightGlow} />
         </mesh>
       </group>
       {[b, c].map((p, i) => (
         <group key={i} position={p}>
-          <RBox size={[0.7, 0.04, 0.52]} radius={0.015} color="#ffffff" glow={0.6} />
+          <RBox size={[0.7, 0.04, 0.52]} radius={0.015} color={theme.bright} glow={theme.brightGlow / 2} />
         </group>
       ))}
       <group position={d} rotation-x={Math.PI / 2.4}>

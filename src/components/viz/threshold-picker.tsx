@@ -24,7 +24,7 @@ export function ThresholdPicker({ rows, current, color }: { rows: SweepRow[]; cu
         <span className="shrink-0 font-mono whitespace-nowrap text-ink">
           score &gt; {row.threshold}
           {row.threshold === current && (
-            <span className="ml-2 rounded-md px-1.5 py-0.5 font-sans text-[11px] text-page" style={{ background: color }}>
+            <span className="ml-2 rounded-md px-1.5 py-0.5 font-sans text-[11px] font-medium text-on-accent" style={{ background: color }}>
               in use
             </span>
           )}

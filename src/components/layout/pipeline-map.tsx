@@ -1,17 +1,8 @@
 import { Link } from '@tanstack/react-router';
 import { clsx } from 'clsx';
-import { BrainCircuit, Cog, Database, Globe, MessagesSquare, ScanSearch, type LucideIcon } from 'lucide-react';
 import { Fragment } from 'react';
+import { STATION_ICON } from '@/components/ui/station-icons';
 import { LAYERS, SOURCE, type LayerId } from '@/data/layers';
-
-const ICON: Record<LayerId | 'source', LucideIcon> = {
-  source: Globe,
-  scraper: ScanSearch,
-  worker: Cog,
-  database: Database,
-  api: BrainCircuit,
-  interface: MessagesSquare,
-};
 
 const NODES = [
   { id: 'source' as const, name: SOURCE.name, color: SOURCE.color, path: null, output: SOURCE.output },
@@ -28,21 +19,17 @@ export function PipelineMap({ current }: { current: LayerId }) {
     <nav aria-label="Where this station sits in the pipeline">
       <ol className="flex items-start">
         {NODES.map((n, i) => {
-          const Icon = ICON[n.id];
+          const Icon = STATION_ICON[n.id];
           const isCurrent = i === at;
           const node = (
             <span
               className={clsx(
                 'grid place-items-center rounded-full border transition-colors',
-                isCurrent ? 'size-11' : 'size-9 group-hover:bg-surface-2',
+                isCurrent ? 'size-11 text-on-accent' : 'size-9 bg-page group-hover:bg-surface-3',
               )}
-              style={
-                isCurrent
-                  ? { background: n.color, borderColor: n.color, color: '#0b1016', boxShadow: `0 0 24px ${n.color}66` }
-                  : { borderColor: `${n.color}66`, color: n.color, background: 'var(--color-surface)' }
-              }
+              style={isCurrent ? { background: n.color, borderColor: n.color } : { borderColor: `${n.color}80`, color: n.color }}
             >
-              <Icon className={isCurrent ? 'size-5' : 'size-4'} aria-hidden />
+              <Icon className={isCurrent ? 'text-xl' : 'text-base'} aria-hidden />
             </span>
           );
           const label = (
@@ -84,7 +71,7 @@ export function PipelineMap({ current }: { current: LayerId }) {
                   <span
                     className={clsx(
                       'absolute inset-x-0 top-2 hidden text-center font-mono text-[10px] leading-tight lg:block',
-                      flowIn || flowOut ? 'text-ink-2' : 'text-muted/70',
+                      flowIn || flowOut ? 'text-ink-2' : 'text-muted/80',
                     )}
                   >
                     {n.output}

@@ -94,7 +94,7 @@ export default function ApiScene({ step, scenario }: SceneProps) {
         minor: true,
         hidden: step !== 1 || !tool,
         at: callAnchor,
-        content: <span className="rounded bg-surface-3/95 px-1.5 py-0.5 font-mono text-[10px] text-ink shadow-lg">{tool}()</span>,
+        content: <span className="rounded-md border border-line bg-page/90 px-1.5 py-0.5 font-mono text-[10px] text-ink shadow-sm">{tool}()</span>,
       },
       {
         key: 'sources',

@@ -86,12 +86,11 @@ export default function PipelineScene({ onSelect }: { onSelect: (id: LayerId) =>
             onMouseLeave={st.id ? () => setActive(null) : undefined}
             onClick={st.id ? () => onSelect(st.id!) : undefined}
           >
-            <div className="font-mono text-[10px] tracking-wider uppercase sm:text-[11px]" style={{ color: st.color }}>
+            <div className="flex items-center justify-center gap-1.5 font-mono text-[10px] tracking-wider text-muted uppercase sm:text-[11px]">
+              <span className="size-1.5 rounded-full" style={{ background: st.color }} />
               {st.kicker}
             </div>
-            <div className={clsx('text-sm font-semibold sm:text-[15px]', active === st.id ? 'text-white' : 'text-ink')}>
-              {st.name}
-            </div>
+            <div className="text-sm font-semibold text-ink sm:text-base">{st.name}</div>
           </div>
         ),
       })),

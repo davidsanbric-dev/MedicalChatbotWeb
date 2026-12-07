@@ -4,7 +4,7 @@ import { useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { snapshot, type Candidate } from '@/data/snapshot';
 import { useReducedMotion } from '@/hooks/use-media';
-import { ease, win, type Vec3 } from '../../constants';
+import { ease, win, useSceneTheme, type SceneTheme, type Vec3 } from '../../constants';
 import { Magnifier } from '../../parts';
 import { cloudLocal, pointById } from '../../cloud-data';
 import { PointCloud } from '../../point-cloud';
@@ -40,6 +40,7 @@ type BeamHandle = { setPoints: (a: THREE.Vector3, b: THREE.Vector3, m: THREE.Vec
 /** The search tool: the meaning map, a beam into it, and one score bar per candidate passage. */
 export function Search({ step, scenario }: SceneProps) {
   const reduced = useReducedMotion();
+  const theme = useSceneTheme();
   const start = useStepStart(`${step}-${scenario.message}`);
   const trace = scenario.trace;
   const cloud = useRef<THREE.Group>(null);
@@ -133,7 +134,7 @@ export function Search({ step, scenario }: SceneProps) {
             <group position={queryLocal}>
               <mesh>
                 <octahedronGeometry args={[0.1, 0]} />
-                <meshStandardMaterial color="#ffffff" emissive="#ffffff" emissiveIntensity={1.5} />
+                <meshStandardMaterial color={theme.bright} emissive={theme.bright} emissiveIntensity={theme.brightGlow * 1.25} />
               </mesh>
               <mesh>
                 <sphereGeometry args={[0.2, 20, 20]} />
@@ -142,7 +143,7 @@ export function Search({ step, scenario }: SceneProps) {
             </group>
           )}
           <lineSegments ref={links} geometry={linkGeometry}>
-            <lineBasicMaterial color="#ffffff" transparent opacity={0} depthWrite={false} />
+            <lineBasicMaterial color={theme.bright} transparent opacity={0} depthWrite={false} />
           </lineSegments>
         </PointCloud>
       </group>
@@ -151,7 +152,7 @@ export function Search({ step, scenario }: SceneProps) {
         ref={(l) => void (beam.current = hidden<BeamHandle>(l))}
         start={[LENS_X, BASE + 1.0, 0]}
         end={[LENS_X, BASE + 1.0, 0]}
-        color="#ffffff"
+        color={theme.bright}
         lineWidth={2}
         transparent
         opacity={0.8}
@@ -165,19 +166,19 @@ export function Search({ step, scenario }: SceneProps) {
       {Array.from({ length: s.meta.topK }, (_, i) => (
         <mesh key={i} ref={(m) => void (bars.current[i] = m)} position={[barX(i), SURFACE + STUB / 2, 0]} scale={[1, STUB, 1]} castShadow>
           <boxGeometry args={[BAR_W, 1, 0.26]} />
-          <meshStandardMaterial {...barLook(step >= 2 ? ranked[i] : undefined)} />
+          <meshStandardMaterial {...barLook(step >= 2 ? ranked[i] : undefined, theme.bar)} />
         </mesh>
       ))}
       <group position={[BARS_X, SURFACE + barHeight(s.meta.relevanceThreshold), 0]} visible={searching}>
         {[-0.3, 0.3].map((z) => (
           <mesh key={z} position={[0, 0, z]}>
             <boxGeometry args={[s.meta.topK * (BAR_W + BAR_GAP) + 0.3, 0.018, 0.018]} />
-            <meshBasicMaterial color="#ffd27a" />
+            <meshBasicMaterial color={theme.amberLight} />
           </mesh>
         ))}
         <mesh rotation-x={-Math.PI / 2}>
           <planeGeometry args={[s.meta.topK * (BAR_W + BAR_GAP) + 0.3, 0.6]} />
-          <meshBasicMaterial color="#ffd27a" transparent opacity={0.08} side={THREE.DoubleSide} depthWrite={false} />
+          <meshBasicMaterial color={theme.amberLight} transparent opacity={0.08} side={THREE.DoubleSide} depthWrite={false} />
         </mesh>
       </group>
 
@@ -191,9 +192,9 @@ export function Search({ step, scenario }: SceneProps) {
   );
 }
 
-function barLook(c: Candidate | undefined) {
-  if (!c) return { color: '#2a3542', emissive: '#000000', emissiveIntensity: 0 };
+function barLook(c: Candidate | undefined, bar: SceneTheme['bar']) {
+  if (!c) return { color: bar.none, emissive: '#000000', emissiveIntensity: 0 };
   if (c.selected) return { color: GOOD, emissive: GOOD, emissiveIntensity: 0.55 };
-  if (c.rerankScore > s.meta.relevanceThreshold) return { color: '#c3ccd6', emissive: '#000000', emissiveIntensity: 0 };
-  return { color: '#3a4655', emissive: '#000000', emissiveIntensity: 0 };
+  if (c.rerankScore > s.meta.relevanceThreshold) return { color: bar.soft, emissive: '#000000', emissiveIntensity: 0 };
+  return { color: bar.dim, emissive: '#000000', emissiveIntensity: 0 };
 }

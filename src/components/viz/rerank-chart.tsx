@@ -16,7 +16,7 @@ export function RerankChart({ candidates }: { candidates: Candidate[] }) {
   const thr = pct(threshold);
 
   return (
-    <figure className="overflow-hidden rounded-xl border border-line bg-surface">
+    <figure className="overflow-hidden rounded-lg border border-line bg-surface shadow-xs">
       <figcaption className="sr-only">
         Cross-encoder re-rank scores for the top {candidates.length} vector-search candidates
       </figcaption>
@@ -63,7 +63,7 @@ export function RerankChart({ candidates }: { candidates: Candidate[] }) {
                   style={{
                     left: `${left}%`,
                     width: `max(${width}%, 2px)`,
-                    background: c.selected ? 'var(--color-good)' : c.rerankScore > threshold ? '#a9b4c0' : '#4a5562',
+                    background: c.selected ? 'var(--color-good)' : c.rerankScore > threshold ? 'var(--color-bar)' : 'var(--color-bar-dim)',
                   }}
                 />
                 <span
@@ -89,10 +89,10 @@ export function RerankChart({ candidates }: { candidates: Candidate[] }) {
           <CheckCircle2 className="size-3.5 text-good" /> In LLM context (top {snapshot.meta.topN} above threshold)
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-3 rounded-sm bg-[#a9b4c0]" /> Relevant, not selected
+          <span className="h-2.5 w-3 rounded-sm bg-bar" /> Relevant, not selected
         </span>
         <span className="inline-flex items-center gap-1.5">
-          <span className="h-2.5 w-3 rounded-sm bg-[#4a5562]" /> Below threshold
+          <span className="h-2.5 w-3 rounded-sm bg-bar-dim" /> Below threshold
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span className="h-3 border-l border-dashed border-warning" /> Threshold {threshold}

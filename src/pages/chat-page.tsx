@@ -1,10 +1,12 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { clsx } from 'clsx';
-import { ArrowUp, ArrowUpRight, BookOpen, Headset, Info, ListChecks, Loader2, RotateCcw, Search, Square, Stethoscope, User, Wrench } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, BookOpen, Headset, Info, ListChecks, Loader2, RotateCcw, Search, Square, User, Wrench } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import { AgentMark } from '@/components/ui/agent-mark';
+import { button } from '@/components/ui/button';
 import { Card } from '@/components/ui/primitives';
 import { BarList } from '@/components/viz/bar-list';
 import { LAYERS } from '@/data/layers';
@@ -88,10 +90,10 @@ export function ChatPage() {
 
   return (
     <div className="mx-auto grid max-w-6xl gap-6 px-4 py-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <section aria-label="Chat" className="flex h-[calc(100dvh-8.5rem)] min-h-[32rem] flex-col overflow-hidden rounded-2xl border border-line bg-surface">
+      <section aria-label="Chat" className="flex h-[calc(100dvh-8rem)] min-h-[32rem] flex-col overflow-hidden rounded-lg border border-line bg-surface shadow-xs">
         <header className="flex items-center gap-3 border-b border-line px-4 py-3">
-          <span className="grid size-8 place-items-center rounded-lg bg-interface/15">
-            <Stethoscope className="size-4 text-interface" />
+          <span className="grid size-8 shrink-0 place-items-center rounded-md border border-line">
+            <AgentMark className="text-lg text-ink" />
           </span>
           <div className="min-w-0">
             <h1 className="text-sm font-semibold text-ink">Medical conditions assistant</h1>
@@ -105,7 +107,7 @@ export function ChatPage() {
             type="button"
             onClick={reset}
             disabled={messages.length === 0 && !isStreaming}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 py-1.5 text-xs text-ink-2 hover:bg-surface-2 hover:text-ink disabled:opacity-40"
+            className={button('outline', 'xs', 'gap-1.5')}
           >
             <RotateCcw className="size-3.5" /> <span className="hidden sm:inline">New chat</span>
           </button>
@@ -139,7 +141,7 @@ export function ChatPage() {
             submit(draft);
           }}
         >
-          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-xl border border-line-strong bg-surface-2 p-2 focus-within:border-ink-2">
+          <div className="mx-auto flex max-w-3xl items-end gap-2 rounded-lg border border-input bg-page p-2 focus-within:border-ink">
             <label htmlFor="chat-input" className="sr-only">
               Ask about a medical condition
             </label>
@@ -163,7 +165,7 @@ export function ChatPage() {
               <button
                 type="button"
                 onClick={stop}
-                className="grid size-9 shrink-0 place-items-center rounded-lg bg-surface-3 text-ink hover:bg-line-strong"
+                className={button('secondary', 'icon-sm')}
                 aria-label="Stop generating"
               >
                 <Square className="size-4 fill-current" />
@@ -172,7 +174,7 @@ export function ChatPage() {
               <button
                 type="submit"
                 disabled={!draft.trim()}
-                className="grid size-9 shrink-0 place-items-center rounded-lg bg-ink text-page hover:bg-white disabled:opacity-30"
+                className={button('primary', 'icon-sm')}
                 aria-label="Send"
               >
                 <ArrowUp className="size-4" />
@@ -198,7 +200,7 @@ function ModeSwitch({ mode, onChange, disabled }: { mode: ChatMode; onChange: (m
     { value: 'rag', label: 'Classic', hint: 'Always the same four steps: rephrase, search, re-rank, answer' },
   ];
   return (
-    <div role="radiogroup" aria-label="Answer mode" className="ml-auto inline-flex shrink-0 rounded-lg border border-line bg-surface-2 p-0.5">
+    <div role="radiogroup" aria-label="Answer mode" className="ml-auto inline-flex shrink-0 gap-0.5 rounded-md border border-line p-0.5">
       {options.map((o) => (
         <button
           key={o.value}
@@ -209,8 +211,8 @@ function ModeSwitch({ mode, onChange, disabled }: { mode: ChatMode; onChange: (m
           disabled={disabled}
           onClick={() => onChange(o.value)}
           className={clsx(
-            'rounded-md px-2.5 py-1 text-xs transition-colors disabled:opacity-50',
-            mode === o.value ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:text-ink',
+            'rounded-sm px-2.5 py-1 text-xs font-medium transition-colors disabled:opacity-50',
+            mode === o.value ? 'bg-surface-3 text-ink' : 'text-muted hover:bg-surface-2 hover:text-ink',
           )}
         >
           {o.label}
@@ -223,13 +225,13 @@ function ModeSwitch({ mode, onChange, disabled }: { mode: ChatMode; onChange: (m
 function EmptyState({ mode, onAsk }: { mode: ChatMode; onAsk: (q: string) => void }) {
   return (
     <div className="mx-auto flex h-full max-w-xl flex-col items-center justify-center text-center">
-      <span className="grid size-12 place-items-center rounded-2xl bg-interface/15">
-        <Stethoscope className="size-6 text-interface" />
+      <span className="grid size-12 place-items-center rounded-lg border border-line">
+        <AgentMark className="text-3xl text-ink" />
       </span>
-      <h2 className="mt-4 text-xl font-semibold text-ink">
+      <h2 className="mt-4 text-2xl font-semibold text-ink">
         {mode === 'agent' ? 'Ask the agent' : 'Ask the knowledge base'}
       </h2>
-      <p className="mt-2 text-sm leading-relaxed text-ink-2">
+      <p className="mt-2 text-sm leading-relaxed text-muted">
         {mode === 'agent' ? (
           <>
             The AI chooses what to do: search the {snapshot.stages.documents.rows} passages, list the topics it
@@ -248,7 +250,7 @@ function EmptyState({ mode, onAsk }: { mode: ChatMode; onAsk: (q: string) => voi
             key={q}
             type="button"
             onClick={() => onAsk(q)}
-            className="rounded-xl border border-line bg-surface-2 px-4 py-3 text-left text-sm text-ink-2 hover:border-line-strong hover:text-ink"
+            className="rounded-lg border border-line bg-surface px-4 py-3 text-left text-sm text-ink-2 shadow-xs transition-colors hover:bg-surface-2 hover:text-ink"
           >
             {q}
           </button>
@@ -262,7 +264,7 @@ function MessageRow({ message: m, onAsk }: { message: ChatMessage; onAsk: (q: st
   if (m.role === 'user') {
     return (
       <li className="flex justify-end gap-3">
-        <div className="max-w-[85%] rounded-2xl rounded-tr-md bg-surface-3 px-4 py-2.5 text-[15px] whitespace-pre-wrap text-ink">
+        <div className="max-w-[85%] rounded-lg rounded-tr-sm bg-surface-3 px-4 py-2.5 text-[15px] whitespace-pre-wrap text-ink">
           {m.content}
         </div>
         <span className="mt-1 grid size-7 shrink-0 place-items-center rounded-full bg-surface-3">
@@ -276,8 +278,8 @@ function MessageRow({ message: m, onAsk }: { message: ChatMessage; onAsk: (q: st
   const waiting = m.status === 'streaming' && !m.content;
   return (
     <li className="flex gap-3">
-      <span className="mt-1 grid size-7 shrink-0 place-items-center rounded-full bg-interface/15">
-        <Stethoscope className="size-4 text-interface" />
+      <span className="mt-1 grid size-7 shrink-0 place-items-center rounded-full border border-line">
+        <AgentMark className="text-base text-ink" />
         <span className="sr-only">Assistant</span>
       </span>
       <div className="min-w-0 flex-1">
@@ -304,8 +306,8 @@ function MessageRow({ message: m, onAsk }: { message: ChatMessage; onAsk: (q: st
         )}
         {m.conditions && m.conditions.length > 0 && <ConditionList conditions={m.conditions} onAsk={onAsk} />}
         {m.handoff && (
-          <p className="mt-3 flex items-start gap-2 rounded-lg border border-interface/40 bg-interface/10 px-3 py-2 text-sm text-ink">
-            <Headset className="mt-0.5 size-4 shrink-0 text-interface" />
+          <p className="mt-3 flex items-start gap-2 rounded-lg border border-line bg-surface-2 px-3 py-2 text-sm text-ink">
+            <Headset className="mt-0.5 size-4 shrink-0 text-ink" />
             <span>
               {m.handoff.urgency === 'emergency' ? 'Emergency request' : 'Request'} sent to the care team ·{' '}
               <span className="font-mono text-xs text-ink-2">#{m.handoff.id.slice(0, 8)}</span>
@@ -357,7 +359,7 @@ function ToolTrail({ tools }: { tools: ToolCall[] }) {
             title={JSON.stringify(tool.args)}
             className="inline-flex items-center gap-1.5 rounded-md border border-line bg-surface-2 px-2 py-1 text-xs text-ink-2"
           >
-            <Icon className="size-3.5 text-interface" />
+            <Icon className="size-3.5 text-ink" />
             {info.label}
             {query && <span className="text-muted">“{query}”</span>}
           </li>
@@ -371,12 +373,12 @@ function ToolTrail({ tools }: { tools: ToolCall[] }) {
  *  alphabetical columns (two on phones), each name a shortcut to ask about it. */
 function ConditionList({ conditions, onAsk }: { conditions: string[]; onAsk: (q: string) => void }) {
   return (
-    <section aria-label="Conditions the agent covers" className="mt-3 rounded-xl border border-line bg-surface-2">
+    <section aria-label="Conditions the agent covers" className="mt-3 rounded-lg border border-line bg-surface-2">
       <header className="flex flex-wrap items-center gap-x-2 gap-y-0.5 border-b border-line px-3 py-2 text-xs">
-        <ListChecks className="size-3.5 text-interface" />
+        <ListChecks className="size-3.5 text-ink" />
         <span className="font-medium text-ink">{conditions.length} conditions</span>
         <span className="text-muted">
-          result of <code className="font-mono">list_conditions</code> · click one to ask about it
+          result of <code className="code-chip">list_conditions</code> · click one to ask about it
         </span>
       </header>
       <ul className="columns-2 gap-x-4 px-3 py-2 sm:columns-3">
@@ -411,7 +413,7 @@ function KnowledgeBase({ onAsk }: { onAsk: (q: string) => void }) {
   );
 
   return (
-    <aside aria-label="Knowledge base" className="space-y-4 lg:max-h-[calc(100dvh-8.5rem)] lg:overflow-y-auto">
+    <aside aria-label="Knowledge base" className="space-y-4 lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
       <Card className="p-4">
         <h2 className="text-sm font-semibold text-ink">Knowledge base</h2>
         <p className="mt-1 text-xs text-muted">
@@ -425,7 +427,7 @@ function KnowledgeBase({ onAsk }: { onAsk: (q: string) => void }) {
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Filter…"
-            className="w-full rounded-lg border border-line bg-surface-2 py-1.5 pr-3 pl-8 text-sm text-ink placeholder:text-muted focus:border-line-strong focus:outline-none"
+            className="h-9 w-full rounded-md border border-input bg-page pr-3 pl-8 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
           />
         </label>
         <ul className="mt-3 flex max-h-56 flex-wrap gap-1.5 overflow-y-auto lg:max-h-72">
@@ -434,7 +436,7 @@ function KnowledgeBase({ onAsk }: { onAsk: (q: string) => void }) {
               <button
                 type="button"
                 onClick={() => onAsk(`What are the symptoms of ${n} and how is it treated?`)}
-                className="rounded-md border border-line bg-surface-2 px-2 py-1 text-xs text-ink-2 hover:border-line-strong hover:text-ink"
+                className="rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink"
               >
                 {n}
               </button>

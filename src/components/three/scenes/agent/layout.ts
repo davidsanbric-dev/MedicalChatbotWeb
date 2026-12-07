@@ -15,7 +15,6 @@ export const AMBER = LAYERS[3].color;
 export const PINK = LAYERS[4].color;
 export const GOOD = C.good;
 export const ALERT = '#d03b3b';
-export const IDLE_LIGHT = '#cfe3ff';
 export const LAMP_OFF = '#3a3322';
 export const BASE = PLATFORM_H;
 const PAD_TOP = 0.055;

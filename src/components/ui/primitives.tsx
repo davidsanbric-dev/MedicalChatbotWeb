@@ -1,6 +1,7 @@
+import { Link, type LinkProps } from '@tanstack/react-router';
 import { clsx } from 'clsx';
 import { AlertTriangle, CheckCircle2, Info, Wrench, XCircle } from 'lucide-react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, FocusEventHandler, MouseEvent, MouseEventHandler, ReactNode } from 'react';
 
 export function Card({
   className,
@@ -12,34 +13,99 @@ export function Card({
   style?: CSSProperties;
 }) {
   return (
-    <div className={clsx('rounded-xl border border-line bg-surface', className)} style={style}>
+    <div className={clsx('rounded-lg border border-line bg-surface shadow-xs', className)} style={style}>
       {children}
     </div>
   );
 }
 
+/**
+ * The portfolio's project card (FancyCard): it tilts a little toward the pointer,
+ * takes `color` on its border and glows under the pointer. `active` lights it the
+ * same way without the pointer. A router link when `to` is set.
+ */
+export function FancyCard({
+  color,
+  to,
+  tilt = 5,
+  active = false,
+  className,
+  children,
+  onMouseEnter,
+  onMouseLeave,
+  onFocus,
+  onBlur,
+}: {
+  color: string;
+  to?: LinkProps['to'];
+  tilt?: number;
+  active?: boolean;
+  className?: string;
+  children: ReactNode;
+  onMouseEnter?: MouseEventHandler<HTMLElement>;
+  onMouseLeave?: MouseEventHandler<HTMLElement>;
+  onFocus?: FocusEventHandler<HTMLElement>;
+  onBlur?: FocusEventHandler<HTMLElement>;
+}) {
+  const onMouseMove = (e: MouseEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = e.clientX - r.left;
+    const y = e.clientY - r.top;
+    el.style.setProperty('--drop-x', `${x}px`);
+    el.style.setProperty('--drop-y', `${y}px`);
+    el.style.setProperty('--rot-x', `${((-tilt * (y - r.height / 2)) / (r.height / 2)).toFixed(2)}deg`);
+    el.style.setProperty('--rot-y', `${((tilt * (x - r.width / 2)) / (r.width / 2)).toFixed(2)}deg`);
+  };
+  const props = {
+    className: clsx('fancy-card relative isolate rounded-lg border border-line bg-surface shadow-xs', className),
+    style: { '--card-tint': color } as CSSProperties,
+    'data-active': active || undefined,
+    onMouseMove,
+    onMouseEnter,
+    onMouseLeave: (e: MouseEvent<HTMLElement>) => {
+      for (const v of ['--drop-x', '--drop-y', '--rot-x', '--rot-y']) e.currentTarget.style.removeProperty(v);
+      onMouseLeave?.(e);
+    },
+    onFocus,
+    onBlur,
+  };
+  const body = (
+    <>
+      <span aria-hidden className="fancy-card-glow pointer-events-none absolute inset-0 -z-10" />
+      {children}
+    </>
+  );
+  return to ? (
+    <Link to={to} {...props}>
+      {body}
+    </Link>
+  ) : (
+    <div {...props}>{body}</div>
+  );
+}
+
+/** The portfolio's outline badge; `color` adds a station dot. */
 export function Pill({ children, color }: { children: ReactNode; color?: string }) {
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-xs text-ink-2">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-line px-2.5 py-0.5 text-xs font-medium text-ink-2">
       {color && <span className="size-1.5 rounded-full" style={{ background: color }} />}
       {children}
     </span>
   );
 }
 
+/** Inline code: the portfolio's quiet chip. */
 export function Code({ children }: { children: ReactNode }) {
-  return (
-    <code className="rounded bg-surface-3 px-1.5 py-0.5 font-mono text-[0.85em] text-ink">{children}</code>
-  );
+  return <code className="code-chip">{children}</code>;
 }
 
+/** A code block, dark in both themes as on the portfolio. */
 export function CodeBlock({ code, label }: { code: string; label?: string }) {
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-[#0d131a]">
-      {label && (
-        <div className="border-b border-line px-4 py-2 font-mono text-xs text-muted">{label}</div>
-      )}
-      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-ink-2">
+    <div className="overflow-hidden rounded-lg border border-line bg-code">
+      {label && <div className="border-b border-white/10 px-4 py-2 font-mono text-xs text-code-muted">{label}</div>}
+      <pre className="overflow-x-auto p-4 font-mono text-[13px] leading-relaxed text-code-ink">
         <code>{code}</code>
       </pre>
     </div>
@@ -53,7 +119,7 @@ const TONE: Record<Tone, { icon: typeof Info; color: string; label: string }> = 
   fixed: { icon: Wrench, color: 'var(--color-good)', label: 'Fixed' },
   warning: { icon: AlertTriangle, color: 'var(--color-warning)', label: 'Issue' },
   critical: { icon: XCircle, color: 'var(--color-critical)', label: 'Bug' },
-  info: { icon: Info, color: 'var(--color-ink-2)', label: 'Note' },
+  info: { icon: Info, color: 'var(--color-muted)', label: 'Note' },
 };
 
 /** Status always carries icon + text label, never color alone. */
@@ -91,7 +157,7 @@ export function StepFlow({
           <Card className="h-full p-4">
             <div className="flex items-center gap-2">
               <span
-                className="grid size-6 place-items-center rounded-md font-mono text-xs font-medium text-page"
+                className="grid size-6 place-items-center rounded-md font-mono text-xs font-medium text-on-accent"
                 style={{ background: accent }}
               >
                 {i + 1}
@@ -107,6 +173,7 @@ export function StepFlow({
   );
 }
 
+/** The portfolio's toggle group: the selected option takes the accent fill. */
 export function Tabs<T extends string>({
   value,
   onChange,
@@ -119,7 +186,7 @@ export function Tabs<T extends string>({
   label: string;
 }) {
   return (
-    <div role="tablist" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-lg border border-line bg-surface p-1">
+    <div role="tablist" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-md border border-line p-1">
       {options.map((o) => (
         <button
           key={o.value}
@@ -127,8 +194,8 @@ export function Tabs<T extends string>({
           aria-selected={value === o.value}
           onClick={() => onChange(o.value)}
           className={clsx(
-            'rounded-md px-3 py-1.5 text-sm transition-colors',
-            value === o.value ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:text-ink',
+            'rounded-sm px-3 py-1.5 text-sm font-medium transition-colors',
+            value === o.value ? 'bg-surface-3 text-ink' : 'text-muted hover:bg-surface-2 hover:text-ink',
           )}
         >
           {o.label}
@@ -137,4 +204,3 @@ export function Tabs<T extends string>({
     </div>
   );
 }
-

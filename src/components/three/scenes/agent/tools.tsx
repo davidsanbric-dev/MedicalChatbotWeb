@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useMemo, useRef } from 'react';
 import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/use-media';
-import { C, bump, ease, win } from '../../constants';
+import { C, bump, ease, win, useSceneTheme } from '../../constants';
 import { Mat, RBox } from '../../parts';
 import { useStepStart } from '../../use-step';
 import { ALERT, AMBER, BASE, DESK_SCALE, DESK_X, LIST_ROWS, LIST_X, PAD_D, SURFACE, T, TOOLS, stepTime, toolOf, type SceneProps } from './layout';
@@ -10,6 +10,7 @@ import { ALERT, AMBER, BASE, DESK_SCALE, DESK_X, LIST_ROWS, LIST_X, PAD_D, SURFA
 /** 3 · The tools: three pads that light up as the AI considers them, the topic list and the care desk. */
 export function Tools({ step, scenario }: SceneProps) {
   const reduced = useReducedMotion();
+  const theme = useSceneTheme();
   const start = useStepStart(`${step}-${scenario.message}`);
   const rims = useRef<(THREE.MeshStandardMaterial | null)[]>([]);
   const ticket = useRef<THREE.Group>(null);
@@ -83,13 +84,13 @@ export function Tools({ step, scenario }: SceneProps) {
             <boxGeometry args={[t.w + 0.05, 0.024, PAD_D + 0.05]} />
             <meshStandardMaterial ref={(m) => void (rims.current[i] = m)} color={AMBER} emissive={AMBER} emissiveIntensity={0.22} />
           </mesh>
-          <RBox size={[t.w, 0.05, PAD_D]} radius={0.02} color="#141c25" position={[0, 0.03, 0]} />
+          <RBox size={[t.w, 0.05, PAD_D]} radius={0.02} color={theme.pad} position={[0, 0.03, 0]} />
         </group>
       ))}
 
       {/* List topics: a card whose rows light up one by one */}
       <group position={[LIST_X, SURFACE, -0.15]} rotation-x={-0.1}>
-        <RBox size={[0.6, 0.82, 0.04]} radius={0.03} color="#1e2935" position={[0, 0.43, 0]} />
+        <RBox size={[0.6, 0.82, 0.04]} radius={0.03} color={theme.board} position={[0, 0.43, 0]} />
         <mesh position={[0, 0.75, 0.022]}>
           <planeGeometry args={[0.48, 0.07]} />
           <meshStandardMaterial color={AMBER} emissive={AMBER} emissiveIntensity={0.4} />
@@ -111,11 +112,11 @@ export function Tools({ step, scenario }: SceneProps) {
         <group position={[-0.2, 0, -0.15]}>
           <mesh position={[0, 0.22, 0]} castShadow>
             <cylinderGeometry args={[0.12, 0.21, 0.44, 24]} />
-            <Mat color="#5b6878" />
+            <Mat color={C.slate} />
           </mesh>
           <mesh position={[0, 0.58, 0]} castShadow>
             <sphereGeometry args={[0.135, 24, 18]} />
-            <Mat color="#c3ccd6" />
+            <Mat color={C.silver} />
           </mesh>
           <group position={[0, 0.6, 0]}>
             <mesh>
@@ -139,10 +140,10 @@ export function Tools({ step, scenario }: SceneProps) {
           </group>
         </group>
         <group position={[0.22, 0, 0.22]}>
-          <RBox size={[0.36, 0.16, 0.26]} radius={0.03} color="#2b3a4c" position={[0, 0.08, 0]} />
+          <RBox size={[0.36, 0.16, 0.26]} radius={0.03} color={C.device} position={[0, 0.08, 0]} />
           <mesh position={[0, 0.161, 0]} rotation-x={-Math.PI / 2}>
             <planeGeometry args={[0.28, 0.03]} />
-            <meshBasicMaterial color="#0d131a" />
+            <meshBasicMaterial color={C.dark} />
           </mesh>
           <group ref={ticket} position={[0, 0.03, 0]} visible={false}>
             <RBox size={[0.24, 0.26, 0.012]} radius={0.01} color={C.paper} />

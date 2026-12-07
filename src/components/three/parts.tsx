@@ -1,10 +1,10 @@
 import { RoundedBoxGeometry } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
-import { useContext, useMemo, useRef, type ReactNode } from 'react';
+import { useContext, useEffect, useMemo, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { LAYERS, SOURCE } from '@/data/layers';
 import { CONTENT_TYPE_COLOR, type ContentType } from '@/data/snapshot';
-import { C, GhostContext, STATION_COLOR, type StationKind, type Vec3 } from './constants';
+import { C, GhostContext, STATION_COLOR, useSceneTheme, type StationKind, type Vec3 } from './constants';
 
 /* ------------------------------------------------------------------ */
 /* Materials                                                            */
@@ -32,8 +32,9 @@ export function Mat({
   side?: THREE.Side;
 }) {
   const ghost = useGhost();
+  const theme = useSceneTheme();
   if (ghost)
-    return <meshStandardMaterial color={C.ghost} roughness={0.9} transparent opacity={0.55 * opacity} depthWrite={false} side={side} />;
+    return <meshStandardMaterial color={theme.ghost} roughness={0.9} transparent opacity={0.55 * opacity} depthWrite={false} side={side} />;
   return (
     <meshStandardMaterial
       color={color}
@@ -83,7 +84,7 @@ export function RBox({
 
 export const PLATFORM_H = 0.28;
 
-/** A station base: dark rounded slab with a glowing rim in the layer color. */
+/** A station base: a rounded slab in the floor's tone with a glowing rim in the layer color. */
 export function Platform({
   size = [2.5, 2.5],
   color,
@@ -98,6 +99,7 @@ export function Platform({
   children?: ReactNode;
 }) {
   const ghost = useGhost();
+  const theme = useSceneTheme();
   const rim = useRef<THREE.MeshStandardMaterial>(null);
   const top = useRef<THREE.Group>(null);
   const [w, d] = size;
@@ -117,7 +119,7 @@ export function Platform({
       <mesh position={[0, PLATFORM_H / 2, 0]} castShadow={!ghost} receiveShadow>
         <RoundedBoxGeometry args={[w, PLATFORM_H, d]} radius={0.09} smoothness={3} />
         <meshStandardMaterial
-          color={ghost ? C.baseGhost : C.base}
+          color={ghost ? theme.baseGhost : theme.base}
           roughness={0.85}
           transparent={ghost}
           opacity={ghost ? 0.7 : 1}
@@ -151,14 +153,14 @@ export function Platform({
   );
 }
 
-function stripeTexture() {
+function stripeTexture([ground, stripe]: [string, string]) {
   const canvas = document.createElement('canvas');
   canvas.width = 64;
   canvas.height = 8;
   const ctx = canvas.getContext('2d')!;
-  ctx.fillStyle = '#121a23';
+  ctx.fillStyle = ground;
   ctx.fillRect(0, 0, 64, 8);
-  ctx.fillStyle = '#26323f';
+  ctx.fillStyle = stripe;
   ctx.fillRect(0, 0, 10, 8);
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
@@ -185,11 +187,13 @@ export function Belt({
   moving?: boolean;
 }) {
   const length = to - from;
+  const theme = useSceneTheme();
   const tex = useMemo(() => {
-    const t = stripeTexture();
+    const t = stripeTexture(theme.beltStripes);
     t.repeat.set(length / 0.32, 1);
     return t;
-  }, [length]);
+  }, [length, theme.beltStripes]);
+  useEffect(() => () => tex.dispose(), [tex]);
   const top = useRef<THREE.MeshStandardMaterial>(null);
   useFrame((_, dt) => {
     const map = top.current?.map;
@@ -199,17 +203,17 @@ export function Belt({
     <group position={[(from + to) / 2, y, z]}>
       <mesh position={[0, 0.03, 0]} receiveShadow>
         <boxGeometry args={[length, 0.06, width]} />
-        <meshStandardMaterial attach="material-0" color="#1c2631" />
-        <meshStandardMaterial attach="material-1" color="#1c2631" />
+        <meshStandardMaterial attach="material-0" color={theme.belt} />
+        <meshStandardMaterial attach="material-1" color={theme.belt} />
         <meshStandardMaterial ref={top} attach="material-2" map={tex} roughness={0.9} />
-        <meshStandardMaterial attach="material-3" color="#1c2631" />
-        <meshStandardMaterial attach="material-4" color="#1c2631" />
-        <meshStandardMaterial attach="material-5" color="#1c2631" />
+        <meshStandardMaterial attach="material-3" color={theme.belt} />
+        <meshStandardMaterial attach="material-4" color={theme.belt} />
+        <meshStandardMaterial attach="material-5" color={theme.belt} />
       </mesh>
       {[-1, 1].map((s) => (
         <mesh key={s} position={[0, 0.07, (s * width) / 2]}>
           <boxGeometry args={[length, 0.03, 0.03]} />
-          <meshStandardMaterial color="#33414f" roughness={0.6} />
+          <meshStandardMaterial color={theme.rail} roughness={0.6} />
         </mesh>
       ))}
     </group>
@@ -351,7 +355,7 @@ export function BrowserPanel({ w = 1.2, h = 0.85, accent = SOURCE.color }: { w?:
       <RBox size={[w, h, 0.05]} radius={0.04} color={C.paper} />
       <mesh position={[0, h / 2 - 0.07, 0.027]}>
         <planeGeometry args={[w - 0.06, 0.09]} />
-        <Mat color="#3a4655" />
+        <Mat color={C.device} />
       </mesh>
       {[0, 1, 2].map((i) => (
         <mesh key={i} position={[-w / 2 + 0.08 + i * 0.06, h / 2 - 0.07, 0.03]}>
@@ -423,7 +427,7 @@ export function Magnifier({ color, scale = 1 }: { color: string; scale?: number 
       <group rotation-z={0.75}>
         <mesh position={[0, -0.68, 0]} castShadow={!ghost}>
           <cylinderGeometry args={[0.065, 0.075, 0.55, 16]} />
-          <Mat color="#2b3a4c" />
+          <Mat color={C.device} />
         </mesh>
       </group>
     </group>
@@ -530,16 +534,16 @@ function ApiModel({ animate }: { animate: boolean }) {
 export function Laptop({ color, scale = 1, screen }: { color: string; scale?: number; screen?: ReactNode }) {
   return (
     <group scale={scale}>
-      <RBox size={[1.5, 0.07, 1.0]} radius={0.03} color="#3a4655" position={[0, 0.035, 0.12]} />
+      <RBox size={[1.5, 0.07, 1.0]} radius={0.03} color={C.device} position={[0, 0.035, 0.12]} />
       <mesh position={[0, 0.072, 0.32]} rotation-x={-Math.PI / 2}>
         <planeGeometry args={[0.5, 0.26]} />
-        <Mat color="#4a5767" />
+        <Mat color={C.deviceSoft} />
       </mesh>
       <group position={[0, 0.07, -0.36]} rotation-x={-0.2}>
-        <RBox size={[1.5, 1.0, 0.05]} radius={0.03} color="#3a4655" position={[0, 0.5, 0]} />
+        <RBox size={[1.5, 1.0, 0.05]} radius={0.03} color={C.device} position={[0, 0.5, 0]} />
         <mesh position={[0, 0.5, 0.027]}>
           <planeGeometry args={[1.38, 0.88]} />
-          <Mat color="#0f1720" glow={0.15} />
+          <Mat color={C.screen} glow={0.15} />
         </mesh>
         <group position={[0, 0.5, 0.03]}>
           {screen ?? (
@@ -551,7 +555,7 @@ export function Laptop({ color, scale = 1, screen }: { color: string; scale?: nu
                 <RBox size={[0.86, 0.3, 0.02]} radius={0.06} color={C.paper} />
               </group>
               <group position={[-0.36, -0.3, 0]}>
-                <RBox size={[0.46, 0.1, 0.02]} radius={0.04} color="#5b6878" />
+                <RBox size={[0.46, 0.1, 0.02]} radius={0.04} color={C.slate} />
               </group>
             </>
           )}

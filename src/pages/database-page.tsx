@@ -129,11 +129,11 @@ export function DatabasePage() {
                       <li key={c.name} className="px-4 py-1.5">
                         <div className="flex items-center gap-2 font-mono text-[12.5px]">
                           {c.pk ? (
-                            <KeyRound className="size-3.5 text-warning" aria-label="primary key" />
+                            <KeyRound className="size-3.5 shrink-0 text-warning" aria-label="primary key" />
                           ) : c.fk ? (
-                            <Link2 className="size-3.5 text-database" aria-label="foreign key" />
+                            <Link2 className="size-3.5 shrink-0 text-database" aria-label="foreign key" />
                           ) : (
-                            <span className="size-3.5" />
+                            <span className="size-3.5 shrink-0" />
                           )}
                           <span className="text-ink">{c.name}</span>
                           <span className="ml-auto text-muted">{c.type}</span>

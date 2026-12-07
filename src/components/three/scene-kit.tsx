@@ -2,7 +2,7 @@ import { useFrame } from '@react-three/fiber';
 import { clsx } from 'clsx';
 import { useMemo, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
-import type { Vec3 } from './constants';
+import { useSceneTheme, type Vec3 } from './constants';
 
 function radialTexture() {
   const size = 128;
@@ -22,6 +22,8 @@ function radialTexture() {
 export function FocusRing({ target, radius, color, snap = false }: { target: Vec3; radius: number; color: string; snap?: boolean }) {
   const group = useRef<THREE.Group>(null);
   const tex = useMemo(() => radialTexture(), []);
+  const { blending } = useSceneTheme();
+  const additive = blending === THREE.AdditiveBlending;
   useFrame((_, dt) => {
     const g = group.current;
     if (!g) return;
@@ -36,7 +38,7 @@ export function FocusRing({ target, radius, color, snap = false }: { target: Vec
     <group ref={group} position={target} scale={[radius, 1, radius]}>
       <mesh rotation-x={-Math.PI / 2} position-y={0.012} renderOrder={1}>
         <circleGeometry args={[1, 48]} />
-        <meshBasicMaterial map={tex} color={color} transparent opacity={0.5} blending={THREE.AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial map={tex} color={color} transparent opacity={additive ? 0.5 : 0.3} blending={blending} depthWrite={false} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position-y={0.016} renderOrder={1}>
         <ringGeometry args={[0.97, 1, 72]} />
@@ -51,13 +53,16 @@ export function ZoneTag({ n, children, active, color }: { n: number; children: R
   return (
     <div
       className={clsx(
-        'flex items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-1 text-xs whitespace-nowrap backdrop-blur-sm transition-colors duration-300',
-        active ? 'border-transparent bg-surface-3/95 text-ink shadow-lg' : 'border-line bg-page/70 text-muted',
+        'flex items-center gap-1.5 rounded-full border py-0.5 pr-2.5 pl-1 text-xs font-medium whitespace-nowrap backdrop-blur-sm transition-colors duration-300',
+        active ? 'border-transparent bg-primary text-primary-fg shadow-sm' : 'border-line bg-page/75 text-muted',
       )}
     >
       <span
-        className="grid size-4.5 place-items-center rounded-full font-mono text-[10px] font-medium"
-        style={active ? { background: color, color: '#0b1016' } : { boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / 0.25)' }}
+        className={clsx(
+          'grid size-4.5 place-items-center rounded-full font-mono text-[10px] font-medium',
+          active ? 'text-on-accent' : 'border border-line-strong',
+        )}
+        style={active ? { background: color } : undefined}
       >
         {n}
       </span>
@@ -71,10 +76,10 @@ export function SceneNote({ children, color, className }: { children: ReactNode;
   return (
     <div
       className={clsx(
-        'max-w-[15rem] rounded-lg border bg-surface-3/95 px-2.5 py-1.5 text-xs leading-snug text-ink shadow-xl backdrop-blur-sm',
+        'max-w-[15rem] rounded-md border bg-page/90 px-2.5 py-1.5 text-xs leading-snug text-ink shadow-sm backdrop-blur-sm',
         className,
       )}
-      style={{ borderColor: color ? `${color}80` : 'var(--color-line-strong)' }}
+      style={{ borderColor: color ? `color-mix(in srgb, ${color} 60%, transparent)` : 'var(--color-line-strong)' }}
     >
       {children}
     </div>

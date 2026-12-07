@@ -4,7 +4,7 @@ import * as THREE from 'three';
 import { LAYERS, SOURCE } from '@/data/layers';
 import { snapshot } from '@/data/snapshot';
 import { useReducedMotion } from '@/hooks/use-media';
-import { C, bump, ease, rand, win, aroundX, type SceneLabel, type Vec3 } from '../constants';
+import { C, bump, ease, rand, win, aroundX, useSceneTheme, type SceneLabel, type Vec3 } from '../constants';
 import { Belt, Magnifier, NeighborStation, PLATFORM_H, PageSheet, Platform, RBox, RecordCard } from '../parts';
 import { FocusRing, NeighborTag, SceneNote, ZoneTag } from '../scene-kit';
 import { Stage } from '../stage';
@@ -143,9 +143,10 @@ function Process({ step, onSaved }: { step: number; onSaved: (n: number) => void
   const lastK = useRef(-1);
   const tmp = useMemo(() => new THREE.Vector3(), []);
   const col = useMemo(() => new THREE.Color(), []);
+  const { blending } = useSceneTheme();
   const palette = useMemo(
     () => ({
-      hidden: new THREE.Color('#263241'),
+      hidden: new THREE.Color('#27272a'),
       found: new THREE.Color('#2b5180'),
       done: new THREE.Color(BLUE),
       now: new THREE.Color('#ffffff'),
@@ -261,10 +262,10 @@ function Process({ step, onSaved }: { step: number; onSaved: (n: number) => void
     <>
       {/* The website: a browser window whose content is one tile per condition page */}
       <group ref={wall} position={[WALL_X, PLATFORM_H, -0.5]} rotation-y={0.1}>
-        <RBox size={[3.3, 1.86, 0.06]} radius={0.06} color="#c9d2dc" position={[0, 0.95, 0]} />
+        <RBox size={[3.3, 1.86, 0.06]} radius={0.06} color={C.silver} position={[0, 0.95, 0]} />
         <mesh position={[0, 1.78, 0.032]}>
           <planeGeometry args={[3.2, 0.13]} />
-          <meshStandardMaterial color="#3a4655" />
+          <meshStandardMaterial color={C.device} />
         </mesh>
         {[0, 1, 2].map((i) => (
           <mesh key={i} position={[-1.5 + i * 0.07, 1.78, 0.035]}>
@@ -274,7 +275,7 @@ function Process({ step, onSaved }: { step: number; onSaved: (n: number) => void
         ))}
         <mesh position={[0, 0.95, 0.032]}>
           <planeGeometry args={[3.16, 1.6]} />
-          <meshStandardMaterial color="#141c25" />
+          <meshStandardMaterial color={C.screen} />
         </mesh>
         <instancedMesh ref={tiles} args={[undefined, undefined, PAGES]}>
           <boxGeometry args={[0.22, 0.17, 0.02]} />
@@ -288,7 +289,15 @@ function Process({ step, onSaved }: { step: number; onSaved: (n: number) => void
       </group>
       <mesh position={[SCAN_X, PLATFORM_H + 0.62, BELT_Z]}>
         <cylinderGeometry args={[0.3, 0.42, 0.95, 32, 1, true]} />
-        <meshBasicMaterial ref={beam} color="#7fb4ff" transparent opacity={0.1} side={THREE.DoubleSide} depthWrite={false} blending={THREE.AdditiveBlending} />
+        <meshBasicMaterial
+          ref={beam}
+          color={blending === THREE.AdditiveBlending ? '#7fb4ff' : BLUE}
+          transparent
+          opacity={0.1}
+          side={THREE.DoubleSide}
+          depthWrite={false}
+          blending={blending}
+        />
       </mesh>
 
       <group ref={page}>

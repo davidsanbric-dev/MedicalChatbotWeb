@@ -50,15 +50,15 @@ function HandoffToast({ ticket }: { ticket: HandoffTicket }) {
       role={emergency ? 'alert' : 'status'}
       aria-label={emergency ? 'Emergency request sent to the care team' : 'A person from the care team will contact you'}
       className={clsx(
-        'toast-in pointer-events-auto overflow-hidden rounded-xl border bg-surface shadow-2xl shadow-black/40',
-        emergency ? 'border-critical/60' : 'border-interface/50',
+        'toast-in pointer-events-auto overflow-hidden rounded-lg border bg-page shadow-lg',
+        emergency ? 'border-critical/60' : 'border-line',
       )}
     >
       <header className="flex items-start gap-3 px-4 pt-3">
         <span
           className={clsx(
-            'mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg',
-            emergency ? 'bg-critical/15 text-critical' : 'bg-interface/15 text-interface',
+            'mt-0.5 grid size-8 shrink-0 place-items-center rounded-md border',
+            emergency ? 'border-critical/40 bg-critical/10 text-critical' : 'border-line text-ink',
           )}
         >
           <Icon className="size-4" />
@@ -75,7 +75,7 @@ function HandoffToast({ ticket }: { ticket: HandoffTicket }) {
         <button
           type="button"
           onClick={() => dismiss(ticket.id)}
-          className="-mr-1 grid size-7 shrink-0 place-items-center rounded-md text-muted hover:bg-surface-2 hover:text-ink"
+          className="-mr-1 grid size-7 shrink-0 place-items-center rounded-md text-muted hover:bg-surface-3 hover:text-ink"
           aria-label="Dismiss"
         >
           <X className="size-4" />

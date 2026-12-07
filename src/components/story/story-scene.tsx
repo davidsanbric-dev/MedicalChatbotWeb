@@ -3,6 +3,7 @@ import { Pause, Play } from 'lucide-react';
 import { Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { useInView } from '@/hooks/use-in-view';
 import { useReducedMotion } from '@/hooks/use-media';
+import { button } from '@/components/ui/button';
 import { SceneBoundary, SceneFallback } from './scene-boundary';
 
 export interface StoryStep {
@@ -49,7 +50,7 @@ export function StoryScene({
   const current = steps[step];
 
   return (
-    <section ref={ref} aria-label="How this station works" className="overflow-hidden rounded-2xl border border-line bg-[#0c1219]">
+    <section ref={ref} aria-label="How this station works" className="overflow-hidden rounded-lg border border-line bg-surface shadow-xs">
       {toolbar && <div className="border-b border-line px-3 py-2.5 sm:px-4">{toolbar}</div>}
       <div className="relative h-[330px] sm:h-[380px] lg:h-[410px]">
         <SceneBoundary>
@@ -63,7 +64,7 @@ export function StoryScene({
             type="button"
             onClick={() => setPlaying((p) => !p)}
             aria-label={playing ? 'Pause the steps' : 'Play the steps'}
-            className="grid size-8 shrink-0 place-items-center rounded-full border border-line-strong text-ink hover:bg-surface-2"
+            className={button('outline', 'icon-xs')}
           >
             {playing ? <Pause className="size-3.5" /> : <Play className="size-3.5" />}
           </button>
@@ -78,13 +79,16 @@ export function StoryScene({
                     setPlaying(false);
                   }}
                   className={clsx(
-                    'relative flex items-center gap-2 overflow-hidden rounded-lg px-2.5 py-1.5 text-sm transition-colors',
-                    i === step ? 'bg-surface-3 text-ink' : 'text-ink-2 hover:bg-surface-2 hover:text-ink',
+                    'relative flex items-center gap-2 overflow-hidden rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors',
+                    i === step ? 'bg-surface-3 text-ink' : 'text-muted hover:bg-surface-2 hover:text-ink',
                   )}
                 >
                   <span
-                    className="grid size-5 place-items-center rounded-full font-mono text-[11px] font-medium"
-                    style={i === step ? { background: color, color: '#0b1016' } : { boxShadow: 'inset 0 0 0 1px rgb(255 255 255 / 0.2)' }}
+                    className={clsx(
+                      'grid size-5 place-items-center rounded-full font-mono text-[11px] font-medium',
+                      i === step ? 'text-on-accent' : 'border border-line-strong',
+                    )}
+                    style={i === step ? { background: color } : undefined}
                   >
                     {i + 1}
                   </span>

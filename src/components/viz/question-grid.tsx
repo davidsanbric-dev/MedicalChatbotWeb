@@ -5,7 +5,7 @@ import type { Outcome } from '@/data/evaluation';
 const OUTCOME: Record<Outcome, { color: string; label: string; good: boolean }> = {
   found: { color: 'var(--color-good)', label: 'Right condition found', good: true },
   wrong: { color: 'var(--color-warning)', label: 'Only other conditions found', good: false },
-  none: { color: '#4a5562', label: 'Nothing found', good: false },
+  none: { color: 'var(--color-bar)', label: 'Nothing found', good: false },
   silent: { color: 'var(--color-good)', label: 'Correctly found nothing', good: true },
   leak: { color: 'var(--color-warning)', label: 'Found unrelated passages', good: false },
 };

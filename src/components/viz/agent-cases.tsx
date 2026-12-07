@@ -27,7 +27,7 @@ export function AgentCases({ cases, color }: { cases: AgentCase[]; color: string
           const group = cases.filter((c) => c.expected === expected);
           const passed = group.filter((c) => c.passed).length;
           return (
-            <section key={expected} className="rounded-xl border border-line bg-surface p-4">
+            <section key={expected} className="rounded-lg border border-line bg-surface p-4 shadow-xs">
               <header className="flex items-start gap-2">
                 <Icon
                   className="mt-0.5 size-4 shrink-0"

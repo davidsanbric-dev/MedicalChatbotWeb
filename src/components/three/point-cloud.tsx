@@ -2,10 +2,8 @@ import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from 'react';
 import * as THREE from 'three';
 import { CONTENT_TYPE_COLOR } from '@/data/snapshot';
-
 import { POINTS, cloudLocal, type CloudPoint } from './cloud-data';
-
-const DIM = new THREE.Color('#1d2835');
+import { useSceneTheme } from './constants';
 
 /**
  * Every passage as a point in the 3-D meaning map (t-SNE of the 384-number
@@ -39,11 +37,13 @@ export function PointCloud({
   const hiMesh = useRef<THREE.InstancedMesh>(null);
   const hit = useRef<THREE.InstancedMesh>(null);
   const colors = useMemo(() => POINTS.map((p) => new THREE.Color(CONTENT_TYPE_COLOR[p.type])), []);
+  const { dimPoint, pointGlow } = useSceneTheme();
   const hiPoints = useMemo(() => (highlight ? POINTS.filter((p) => highlight.has(p.id)) : []), [highlight]);
 
   useLayoutEffect(() => {
     const o = new THREE.Object3D();
     const c = new THREE.Color();
+    const dimmed = new THREE.Color(dimPoint);
     POINTS.forEach((p, i) => {
       cloudLocal(p, radius, o.position);
       o.scale.setScalar(highlight?.has(p.id) ? 0.0001 : size);
@@ -53,7 +53,7 @@ export function PointCloud({
       o.updateMatrix();
       hit.current?.setMatrixAt(i, o.matrix);
       c.copy(colors[i]);
-      if (highlight) c.lerp(DIM, dim);
+      if (highlight) c.lerp(dimmed, dim);
       mesh.current?.setColorAt(i, c);
     });
     // Highlighted passages: bigger, glowing, drawn by their own mesh.
@@ -70,7 +70,7 @@ export function PointCloud({
       if (m.instanceColor) m.instanceColor.needsUpdate = true;
       m.computeBoundingSphere();
     }
-  }, [radius, size, highlight, hiPoints, dim, colors]);
+  }, [radius, size, highlight, hiPoints, dim, colors, dimPoint]);
 
   useFrame((_, dt) => {
     if (spin && group.current) group.current.rotation.y += spin * dt;
@@ -80,12 +80,12 @@ export function PointCloud({
     <group ref={group}>
       <instancedMesh ref={mesh} args={[undefined, undefined, POINTS.length]} castShadow>
         <icosahedronGeometry args={[1, 1]} />
-        <meshStandardMaterial roughness={0.35} emissive="#ffffff" emissiveIntensity={0.08} />
+        <meshStandardMaterial roughness={0.35} emissive="#ffffff" emissiveIntensity={pointGlow[0]} />
       </instancedMesh>
       {hiPoints.length > 0 && (
         <instancedMesh key={hiPoints.length} ref={hiMesh} args={[undefined, undefined, hiPoints.length]} castShadow>
           <icosahedronGeometry args={[1, 2]} />
-          <meshStandardMaterial roughness={0.3} emissive="#ffffff" emissiveIntensity={0.35} />
+          <meshStandardMaterial roughness={0.3} emissive="#ffffff" emissiveIntensity={pointGlow[1]} />
         </instancedMesh>
       )}
       {onHover && (

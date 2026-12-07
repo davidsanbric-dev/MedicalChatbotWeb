@@ -1,7 +1,10 @@
 import { Link, useNavigate } from '@tanstack/react-router';
-import { ArrowRight, MessageSquareText } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Suspense, lazy, useEffect } from 'react';
 import { SceneBoundary, SceneFallback } from '@/components/story/scene-boundary';
+import { button } from '@/components/ui/button';
+import { ChatBotIcon } from '@/components/ui/icons';
+import { FancyCard } from '@/components/ui/primitives';
 import { LAYERS, SOURCE, type LayerId } from '@/data/layers';
 import { snapshot } from '@/data/snapshot';
 import { useUiStore } from '@/stores/ui-store';
@@ -20,34 +23,27 @@ export function HomePage() {
 
   return (
     <div>
-      <section className="relative overflow-hidden border-b border-line">
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(60%_55%_at_50%_0%,rgba(57,135,229,0.13),transparent_70%),radial-gradient(45%_50%_at_90%_80%,rgba(213,81,129,0.08),transparent_70%)]" />
-        <div className="relative mx-auto max-w-3xl px-4 pt-12 text-center sm:pt-16">
+      <section className="border-b border-line">
+        <div className="mx-auto max-w-3xl px-4 pt-12 text-center sm:pt-16">
           <p className="font-mono text-xs tracking-wider text-muted uppercase">A data pipeline, station by station</p>
-          <h1 className="mt-3 text-4xl font-semibold tracking-tight text-balance text-ink sm:text-5xl">
+          <h1 className="mt-4 text-4xl font-bold tracking-wider text-balance text-ink lg:text-5xl">
             How an AI agent learns to answer health questions
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-balance text-ink-2">
+          <p className="mx-auto mt-5 max-w-2xl text-lg leading-relaxed text-balance text-muted">
             Follow {snapshot.audit.records} public web pages as they travel through five stations and become the
             knowledge an AI agent searches, cites and acts on.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link
-              to="/scraper"
-              className="inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2.5 text-sm font-medium text-page hover:bg-white"
-            >
+          <div className="mt-7 flex flex-wrap justify-center gap-3">
+            <Link to="/scraper" className={button('primary')}>
               Start the tour <ArrowRight className="size-4" />
             </Link>
-            <Link
-              to="/chat"
-              className="inline-flex items-center gap-2 rounded-lg border border-line-strong px-4 py-2.5 text-sm font-medium text-ink hover:bg-surface-2"
-            >
-              <MessageSquareText className="size-4" /> Ask the agent
+            <Link to="/chat" className={button('outline')}>
+              <ChatBotIcon className="text-lg" /> Ask the agent
             </Link>
           </div>
         </div>
 
-        <div className="relative mx-auto max-w-7xl">
+        <div className="mx-auto max-w-7xl">
           <div className="overflow-x-auto overscroll-x-contain [scrollbar-width:none]">
             <div className="h-[360px] min-w-[800px] sm:h-[420px] lg:h-[470px]">
               <SceneBoundary>
@@ -72,33 +68,34 @@ export function HomePage() {
           <ol className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             {LAYERS.map((l) => (
               <li key={l.id}>
-                <Link
+                <FancyCard
                   to={l.path}
+                  color={l.color}
                   onMouseEnter={() => setActive(l.id)}
                   onMouseLeave={() => setActive(null)}
                   onFocus={() => setActive(l.id)}
                   onBlur={() => setActive(null)}
-                  className="group relative flex h-full flex-col overflow-hidden rounded-xl border bg-surface p-4 transition-colors hover:bg-surface-2"
-                  style={{ borderColor: active === l.id ? l.color : 'var(--color-line)' }}
+                  active={active === l.id}
+                  className="group flex h-full flex-col p-4"
                 >
-                  <span className="absolute inset-x-0 top-0 h-1" style={{ background: l.color }} />
-                  <span className="font-mono text-[11px] tracking-wider uppercase" style={{ color: l.color }}>
+                  <span className="flex items-center gap-2 font-mono text-[11px] tracking-wider text-muted uppercase">
+                    <span className="size-2 rounded-full" style={{ background: l.color }} aria-hidden />
                     {l.index} · {l.verb}
                   </span>
-                  <span className="mt-1 text-lg font-semibold text-ink">{l.name}</span>
-                  <span className="mt-1 text-sm leading-snug text-ink-2">{l.blurb}</span>
-                  <span className="mt-auto pt-4">
-                    <span className="block text-2xl font-semibold tracking-tight text-ink">{l.number.value}</span>
+                  <span className="mt-2 text-xl font-semibold text-ink">{l.name}</span>
+                  <span className="mt-1 text-sm leading-snug text-muted">{l.blurb}</span>
+                  <span className="mt-auto pt-4 pr-6">
+                    <span className="block text-2xl font-bold tracking-wide text-ink">{l.number.value}</span>
                     <span className="block text-xs text-muted">{l.number.label}</span>
                   </span>
                   <ArrowRight className="absolute right-4 bottom-4 size-4 text-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink" />
-                </Link>
+                </FancyCard>
               </li>
             ))}
           </ol>
           <p className="mt-4 text-center text-sm text-muted">
             Source:{' '}
-            <a href={SOURCE.url} className="text-ink-2 underline decoration-line-strong underline-offset-4 hover:text-ink">
+            <a href={SOURCE.url} className="text-ink underline decoration-line-strong underline-offset-4 hover:decoration-ink">
               {SOURCE.host}
             </a>{' '}
             · in data-engineering terms: <span className="text-ink-2">extract → transform → load → serve → use</span>
@@ -106,24 +103,26 @@ export function HomePage() {
         </section>
 
         <section className="pb-14">
-          <Link
+          <FancyCard
             to="/chat"
-            className="group flex flex-col items-start gap-4 rounded-2xl border border-line bg-surface p-6 hover:bg-surface-2 sm:flex-row sm:items-center"
+            color={LAYERS[4].color}
+            tilt={1}
+            className="group flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center"
           >
-            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-interface/15">
-              <MessageSquareText className="size-6 text-interface" />
+            <span className="grid size-12 shrink-0 place-items-center rounded-lg border border-line">
+              <ChatBotIcon className="text-2xl" />
             </span>
             <span>
-              <span className="block text-lg font-semibold text-ink">See all five stations work together</span>
-              <span className="block text-sm text-ink-2">
+              <span className="block text-xl font-semibold text-ink">See all five stations work together</span>
+              <span className="block text-sm text-muted">
                 Ask a question and watch the agent decide: search and double-check the passages, list its topics, or
                 call a person.
               </span>
             </span>
-            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-ink sm:ml-auto">
+            <span className={button('secondary', 'md', 'sm:ml-auto')}>
               Open the chatbot <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </span>
-          </Link>
+          </FancyCard>
         </section>
       </div>
     </div>

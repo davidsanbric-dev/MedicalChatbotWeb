@@ -43,7 +43,7 @@ export default function MeaningMap({ highlight }: { highlight: Set<string> | nul
       </Stage>
       {hover && (
         <div
-          className="pointer-events-none absolute z-10 w-64 rounded-lg border border-line-strong bg-surface-3/95 p-3 text-xs shadow-xl backdrop-blur"
+          className="pointer-events-none absolute z-10 w-64 rounded-lg border border-line bg-page/95 p-3 text-xs shadow-md backdrop-blur"
           style={{
             left: `clamp(8px, ${hover.x - 128}px, calc(100% - 16.5rem))`,
             top: hover.y > 220 ? hover.y - 12 : hover.y + 16,

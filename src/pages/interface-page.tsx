@@ -1,8 +1,10 @@
 import { Link } from '@tanstack/react-router';
-import { ArrowRight, MessageSquareText } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { lazy } from 'react';
 import { LayerPage, Showcase } from '@/components/layout/layer-page';
 import type { StoryStep } from '@/components/story/story-scene';
+import { button } from '@/components/ui/button';
+import { ChatBotIcon } from '@/components/ui/icons';
 import { Card, Code, CodeBlock, Finding, Pill, StepFlow } from '@/components/ui/primitives';
 import { LAYERS } from '@/data/layers';
 import { snapshot } from '@/data/snapshot';
@@ -194,8 +196,8 @@ docker run -p 8504:80 -e API_UPSTREAM=https://<api-host> medical-rag-frontend`}
         <div className="grid grid-cols-1 gap-3 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
           <Card className="p-5">
             <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-xl bg-interface/15">
-                <MessageSquareText className="size-5 text-interface" />
+              <span className="grid size-10 place-items-center rounded-lg border border-line">
+                <ChatBotIcon className="text-xl" />
               </span>
               <p className="font-semibold text-ink">Ask the chatbot</p>
             </div>
@@ -204,17 +206,14 @@ docker run -p 8504:80 -e API_UPSTREAM=https://<api-host> medical-rag-frontend`}
                 <li key={q}>
                   <Link
                     to="/chat"
-                    className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm text-ink-2 hover:border-line-strong hover:text-ink"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1.5 text-sm font-medium text-ink-2 transition-colors hover:bg-surface-3 hover:text-ink"
                   >
                     {q}
                   </Link>
                 </li>
               ))}
             </ul>
-            <Link
-              to="/chat"
-              className="mt-5 inline-flex items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-page hover:bg-white"
-            >
+            <Link to="/chat" className={button('primary', 'md', 'mt-5')}>
               Open the chatbot <ArrowRight className="size-4" />
             </Link>
           </Card>

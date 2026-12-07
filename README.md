@@ -43,10 +43,10 @@ Every **Under the hood** tab has its own address. `/scraper#mapping`, for exampl
 | Routing / code splitting | TanStack Router |
 | Live API data | TanStack Query |
 | Tables | TanStack Table |
-| Client state | Zustand (chat session persisted per tab, 3D ↔ card hover link) |
+| Client state | Zustand (chat session persisted per tab, 3D ↔ card hover link, light/dark theme) |
 | Runtime validation | Zod (snapshot file, REST responses, SSE events) |
-| Styling | Tailwind CSS v4 (one token set: surfaces, ink, layer and status colors) |
-| 3D | three.js, @react-three/fiber, @react-three/drei. Every scene shares one stage: camera angle, lights, floor, DOM labels, fit-to-view. |
+| Styling | Tailwind CSS v4 with the design of the developer's portfolio ([davieldev.com](https://davieldev.com)): Chakra Petch and Space Mono, the same black-and-white tokens in light and dark (the system's choice until the visitor picks one), its buttons, badges and tilting cards, and Carbon icons for the navigation. The site's own mark is a minimal robot head for the agent (favicon, header, chat), drawn on the same grid and line weight as the portfolio's `</>` mark. The five station colors and the status colors are the only hues. |
+| 3D | three.js, @react-three/fiber, @react-three/drei. Every scene shares one stage: camera angle, lights, floor, DOM labels, fit-to-view. The floor, platforms and lights follow the light or dark theme. |
 | Markdown answers | react-markdown + remark-gfm |
 
 ## Running locally
@@ -131,7 +131,7 @@ src/
   data/evaluation.ts        the API's evaluation results (retrieval + agent), validated
   data/agent-scenarios.ts   the messages the API page's agent scene plays
   lib/api.ts                REST calls and the SSE stream reader (chat and agent)
-  stores/                   zustand stores (chat, home hover link)
+  stores/                   zustand stores (chat, home hover link, theme)
   components/layout/        app shell, pipeline map, the LayerPage template
   components/story/         step player that drives each 3D scene
   components/three/
@@ -140,7 +140,7 @@ src/
     point-cloud.tsx         instanced 3-D meaning map (565 passages)
     scenes/                 home line + one scene per station (the API's is the agent loop)
   components/viz/           page anatomy, lineage trace, bar list, re-rank chart, agent tests, answer modes
-  components/ui/            primitives, JSON tree, data table
+  components/ui/            primitives (cards, badges, tabs), button classes, Carbon icons, the agent mark, JSON tree, data table
   pages/                    home, five station pages, chat
 scripts/                    snapshot seeding and export
 nginx/                      production server template

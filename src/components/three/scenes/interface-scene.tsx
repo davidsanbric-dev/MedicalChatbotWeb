@@ -4,7 +4,7 @@ import { useMemo, useRef, type ReactNode } from 'react';
 import * as THREE from 'three';
 import { LAYERS } from '@/data/layers';
 import { useReducedMotion } from '@/hooks/use-media';
-import { C, bump, ease, win, aroundX, type SceneLabel, type Vec3 } from '../constants';
+import { C, bump, ease, win, aroundX, useSceneTheme, type SceneLabel, type Vec3 } from '../constants';
 import { Laptop, NeighborStation, PLATFORM_H, Platform, RBox } from '../parts';
 import { FocusRing, NeighborTag, SceneNote, ZoneTag } from '../scene-kit';
 import { Stage } from '../stage';
@@ -65,6 +65,7 @@ function note(forStep: number, step: number, at: Vec3, place: SceneLabel['place'
 
 /** The laptop: question bubble, status lights and a growing answer, plus the cable to the API. */
 function Screen({ step }: { step: number }) {
+  const theme = useSceneTheme();
   const reduced = useReducedMotion();
   const stepStart = useStepStart(step);
   const question = useRef<THREE.Group>(null);
@@ -85,7 +86,7 @@ function Screen({ step }: { step: number }) {
       if (!m) return;
       const on = step === 0 ? 0 : step === 1 ? (loop > 0.4 + i * 0.9 ? 1 : 0) : 1;
       m.emissiveIntensity = THREE.MathUtils.lerp(0.05, 0.9, on);
-      m.color.set(on ? AMBER : '#3a4655');
+      m.color.set(on ? AMBER : C.device);
       m.emissive.set(on ? AMBER : '#000000');
     });
     if (answer.current) answer.current.scale.setScalar(step >= 2 ? 1 : 0.001);
@@ -118,12 +119,12 @@ function Screen({ step }: { step: number }) {
       {[0, 1, 2].map((i) => (
         <mesh key={i} position={[-0.52 + i * 0.2, 0.1, 0.012]}>
           <boxGeometry args={[0.17, 0.05, 0.012]} />
-          <meshStandardMaterial ref={(m) => void (chips.current[i] = m)} color="#3a4655" />
+          <meshStandardMaterial ref={(m) => void (chips.current[i] = m)} color={C.device} />
         </mesh>
       ))}
       {/* answer bubble whose lines grow */}
       <group ref={answer} position={[-0.17, -0.17, 0]}>
-        <RBox size={[0.9, 0.42, 0.02]} radius={0.06} color="#26313d" />
+        <RBox size={[0.9, 0.42, 0.02]} radius={0.06} color={C.panel} />
         {[0, 1, 2, 3].map((i) => (
           <group key={i} ref={(g) => void (lines.current[i] = g)} position={[-0.37, 0.13 - i * 0.085, 0.013]}>
             <mesh position={[(i === 3 ? 0.42 : 0.74) / 2, 0, 0]}>
@@ -143,7 +144,7 @@ function Screen({ step }: { step: number }) {
       </group>
       <mesh position={[(CABLE[0] + CABLE[1]) / 2, BASE + 0.03, 0.75]} rotation-z={Math.PI / 2}>
         <cylinderGeometry args={[0.03, 0.03, CABLE[1] - CABLE[0], 8]} />
-        <meshStandardMaterial color="#33414f" />
+        <meshStandardMaterial color={theme.rail} />
       </mesh>
       {[0, 1, 2].map((i) => (
         <mesh key={i} ref={(m) => void (pulses.current[i] = m)} position={[CABLE[0], BASE + 0.08, 0.75]}>
@@ -157,6 +158,7 @@ function Screen({ step }: { step: number }) {
 
 /** Five tour pages (one per station) fanning out of a box of real pipeline data. */
 function Tour({ step }: { step: number }) {
+  const theme = useSceneTheme();
   const cards = useRef<(THREE.Group | null)[]>([]);
   const open = useRef(0);
   useFrame((_, dt) => {
@@ -173,7 +175,7 @@ function Tour({ step }: { step: number }) {
     <>
       {LAYERS.map((l, i) => (
         <group key={l.id} ref={(g) => void (cards.current[i] = g)}>
-          <RBox size={[0.6, 0.82, 0.03]} radius={0.03} color="#1e2935" />
+          <RBox size={[0.6, 0.82, 0.03]} radius={0.03} color={theme.board} />
           <mesh position={[0, 0.32, 0.017]}>
             <planeGeometry args={[0.52, 0.09]} />
             <meshStandardMaterial color={l.color} emissive={l.color} emissiveIntensity={0.5} />
@@ -191,7 +193,7 @@ function Tour({ step }: { step: number }) {
         </group>
       ))}
       <group position={crate}>
-        <RBox size={[0.9, 0.36, 0.55]} radius={0.05} color="#223040" position={[0, 0.18, 0]} />
+        <RBox size={[0.9, 0.36, 0.55]} radius={0.05} color={theme.plinth} position={[0, 0.18, 0]} />
         <RBox size={[0.94, 0.06, 0.59]} radius={0.02} color={LAYERS[2].color} glow={step === 3 ? 0.9 : 0.3} position={[0, 0.38, 0]} />
       </group>
       {step === 3 &&

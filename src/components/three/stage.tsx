@@ -5,7 +5,7 @@ import { useLayoutEffect, useMemo, useRef, type ReactNode, type RefObject } from
 import * as THREE from 'three';
 import { useInView } from '@/hooks/use-in-view';
 import { useReducedMotion } from '@/hooks/use-media';
-import { VIEW_DIR, type Bounds, type SceneLabel } from './constants';
+import { VIEW_DIR, useSceneTheme, type Bounds, type SceneLabel } from './constants';
 
 const PLACE = {
   above: '-translate-x-1/2 -translate-y-full pb-2',
@@ -70,7 +70,8 @@ export function Stage({
         {children}
         <LabelProjector labels={labels} els={els} />
       </Canvas>
-      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+      {/* Labels keep the fonts' natural size (no font-size-adjust): the scenes place them tightly. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden [font-size-adjust:none]">
         {labels.map((l) => (
           <div
             key={l.key}
@@ -195,6 +196,7 @@ function Fit({ bounds, core, padding, still }: { bounds: Bounds; core?: Bounds; 
 }
 
 function Lights({ bounds }: { bounds: Bounds }) {
+  const { light } = useSceneTheme();
   const r = useMemo(() => {
     const [x0, y0, z0] = bounds.min;
     const [x1, y1, z1] = bounds.max;
@@ -202,29 +204,30 @@ function Lights({ bounds }: { bounds: Bounds }) {
   }, [bounds]);
   return (
     <>
-      <hemisphereLight args={['#eef4ff', '#0d131a', 1.25]} />
+      <hemisphereLight color={light.sky} groundColor={light.ground} intensity={light.hemi} />
       <directionalLight
         castShadow
         position={[-7, 15, 10]}
-        intensity={1.6}
+        intensity={light.key}
         shadow-mapSize={[2048, 2048]}
         shadow-bias={-0.0004}
         shadow-normalBias={0.03}
       >
         <orthographicCamera attach="shadow-camera" args={[-r, r, r, -r, 0.1, 80]} />
       </directionalLight>
-      <directionalLight position={[9, 6, -8]} intensity={0.5} color="#a8c4ff" />
+      <directionalLight position={[9, 6, -8]} intensity={light.fillIntensity} color={light.fill} />
     </>
   );
 }
 
-/** Shadow catcher plus a blueprint grid that fades out toward the edges. */
+/** Shadow catcher plus a floor grid that fades out toward the edges. */
 function Floor() {
+  const { grid, shadow } = useSceneTheme();
   return (
     <group>
       <mesh rotation-x={-Math.PI / 2} receiveShadow>
         <planeGeometry args={[160, 160]} />
-        <shadowMaterial transparent opacity={0.34} />
+        <shadowMaterial transparent opacity={shadow} />
       </mesh>
       <Grid
         infiniteGrid
@@ -233,10 +236,10 @@ function Floor() {
         fadeStrength={2.2}
         cellSize={0.5}
         cellThickness={0.55}
-        cellColor="#1b2733"
+        cellColor={grid.cell}
         sectionSize={2}
         sectionThickness={0.9}
-        sectionColor="#26384a"
+        sectionColor={grid.section}
         position={[0, -0.01, 0]}
       />
     </group>

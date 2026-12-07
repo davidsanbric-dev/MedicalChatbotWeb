@@ -2,12 +2,14 @@ import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import * as THREE from 'three';
 import { useReducedMotion } from '@/hooks/use-media';
+import { useSceneTheme } from '../../constants';
 import { useStepStart } from '../../use-step';
 import { AMBER, BASE, CORE, LAMP_ANGLES, LAMP_OFF, T, roundsLit, stepTime, toolOf, type SceneProps } from './layout';
 
 /** 2 · The AI: a faceted core that spins while it thinks, and four lamps that count its rounds. */
 export function Core({ step, scenario }: SceneProps) {
   const reduced = useReducedMotion();
+  const { amberLight } = useSceneTheme();
   const start = useStepStart(`${step}-${scenario.message}`);
   const gem = useRef<THREE.Mesh>(null);
   const gemMat = useRef<THREE.MeshStandardMaterial>(null);
@@ -46,7 +48,7 @@ export function Core({ step, scenario }: SceneProps) {
     <group>
       <mesh position={[CORE[0], BASE + 0.14, 0]} castShadow receiveShadow>
         <cylinderGeometry args={[0.45, 0.6, 0.28, 32]} />
-        <meshStandardMaterial color="#3a3322" />
+        <meshStandardMaterial color={LAMP_OFF} />
       </mesh>
       {LAMP_ANGLES.map((a, i) => (
         <mesh key={a} position={[CORE[0] + Math.sin(a) * 0.545, BASE + 0.14, Math.cos(a) * 0.545]}>
@@ -61,7 +63,7 @@ export function Core({ step, scenario }: SceneProps) {
         </mesh>
         <mesh ref={ring} rotation-x={1.2}>
           <torusGeometry args={[0.86, 0.035, 12, 72]} />
-          <meshStandardMaterial ref={ringMat} color="#ffd27a" emissive="#ffd27a" emissiveIntensity={0.9} />
+          <meshStandardMaterial ref={ringMat} color={amberLight} emissive={amberLight} emissiveIntensity={0.9} />
         </mesh>
       </group>
     </group>

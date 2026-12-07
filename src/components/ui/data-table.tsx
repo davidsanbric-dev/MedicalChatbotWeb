@@ -43,7 +43,7 @@ export function DataTable<T>({
   const rows = table.getRowModel().rows;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-line bg-surface">
+    <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-xs">
       <div className="flex flex-wrap items-center gap-3 border-b border-line px-4 py-3">
         <label className="relative flex-1">
           <span className="sr-only">{searchPlaceholder}</span>
@@ -52,7 +52,7 @@ export function DataTable<T>({
             value={globalFilter}
             onChange={(e) => setGlobalFilter(e.target.value)}
             placeholder={searchPlaceholder}
-            className="w-full rounded-lg border border-line bg-surface-2 py-1.5 pr-3 pl-8 text-sm text-ink placeholder:text-muted focus:border-line-strong focus:outline-none"
+            className="h-9 w-full rounded-md border border-input bg-page pr-3 pl-8 text-sm text-ink placeholder:text-muted focus:border-ink focus:outline-none"
           />
         </label>
         <span className="text-xs text-muted tabular">
@@ -73,13 +73,13 @@ export function DataTable<T>({
                       key={header.id}
                       scope="col"
                       aria-sort={sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : 'none'}
-                      className={`border-b border-line px-3 py-2 font-medium whitespace-nowrap text-ink-2 ${numeric ? 'text-right' : 'text-left'}`}
+                      className={`border-b border-line px-3 py-2 text-xs font-semibold tracking-wide whitespace-nowrap text-muted uppercase ${numeric ? 'text-right' : 'text-left'}`}
                     >
                       {header.column.getCanSort() ? (
                         <button
                           type="button"
                           onClick={header.column.getToggleSortingHandler()}
-                          className={`inline-flex items-center gap-1 hover:text-ink ${numeric ? 'flex-row-reverse' : ''}`}
+                          className={`inline-flex items-center gap-1 tracking-wide uppercase hover:text-ink ${numeric ? 'flex-row-reverse' : ''}`}
                         >
                           {flexRender(header.column.columnDef.header, header.getContext())}
                           {sorted === 'asc' ? (

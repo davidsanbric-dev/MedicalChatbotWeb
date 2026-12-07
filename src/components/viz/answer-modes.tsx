@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight, BrainCircuit, ChevronRight, Repeat, Workflow, type LucideIcon } from 'lucide-react';
+import { button } from '@/components/ui/button';
 import { Card } from '@/components/ui/primitives';
 import { MAX_ROUNDS } from '@/data/agent-scenarios';
 import { useChatStore, type ChatMode } from '@/stores/chat-store';
@@ -53,7 +54,7 @@ export function AnswerModes({ color }: { color: string }) {
             <m.icon className="size-5" style={{ color }} aria-hidden />
             <h3 className="font-semibold text-ink">{m.title}</h3>
             {m.badge && (
-              <span className="ml-auto rounded-full border border-line px-2 py-0.5 text-[11px] text-ink-2">{m.badge}</span>
+              <span className="ml-auto rounded-full border border-line px-2.5 py-0.5 text-[11px] font-medium text-ink-2">{m.badge}</span>
             )}
           </div>
           <p className="mt-1 text-sm text-ink-2">{m.lead}</p>
@@ -85,7 +86,7 @@ export function AnswerModes({ color }: { color: string }) {
           <Link
             to="/chat"
             onClick={() => setMode(m.mode)}
-            className="mt-5 inline-flex w-fit items-center gap-2 rounded-lg border border-line-strong px-4 py-2 text-sm font-medium text-ink hover:bg-surface-2"
+            className={button('outline', 'md', 'mt-5 w-fit')}
           >
             {m.cta} <ArrowRight className="size-4" />
           </Link>

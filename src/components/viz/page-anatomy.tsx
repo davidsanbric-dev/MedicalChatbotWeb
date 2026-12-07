@@ -11,10 +11,11 @@ const raw = snapshot.sample.raw.content as {
   onlineDiagnosingAndTreating?: { heading?: string; content?: Block[] };
 };
 
+/** Each region's outline color, and the text color its number badge needs. */
 const REGIONS = [
-  { n: 1, name: 'Title', color: '#e8edf2' },
-  { n: 2, name: 'Symptoms', color: LAYERS[0].color },
-  { n: 3, name: 'Treatment', color: '#c9a7ff' },
+  { n: 1, name: 'Title', color: 'var(--color-ink)', text: 'text-page' },
+  { n: 2, name: 'Symptoms', color: LAYERS[0].color, text: 'text-on-accent' },
+  { n: 3, name: 'Treatment', color: '#a78bfa', text: 'text-on-accent' },
 ] as const;
 
 const treatment = raw.onlineDiagnosingAndTreating?.content ?? [];
@@ -44,7 +45,7 @@ export function PageAnatomy() {
   return (
     <div className="grid grid-cols-1 items-center gap-4 lg:grid-cols-[minmax(0,1.1fr)_auto_minmax(0,1fr)]">
       {/* The web page */}
-      <figure className="overflow-hidden rounded-xl border border-line bg-[#0f151c]">
+      <figure className="overflow-hidden rounded-lg border border-line bg-page shadow-xs">
         <figcaption className="flex items-center gap-2 border-b border-line bg-surface-2 px-3 py-2">
           <span className="flex gap-1">
             <span className="size-2 rounded-full bg-[#d03b3b]" />
@@ -96,7 +97,7 @@ export function PageAnatomy() {
       </div>
 
       {/* The saved record */}
-      <figure className="rounded-xl border border-line bg-surface">
+      <figure className="rounded-lg border border-line bg-surface shadow-xs">
         <figcaption className="border-b border-line px-4 py-2.5 text-sm font-medium text-ink">
           Saved record <span className="font-normal text-muted">· one per page</span>
         </figcaption>
@@ -120,7 +121,7 @@ function Badge({ n }: { n: number }) {
   const r = REGIONS[n - 1];
   return (
     <span
-      className="absolute -top-2.5 -left-2.5 grid size-5 place-items-center rounded-full font-mono text-[11px] font-semibold text-page"
+      className={clsx('absolute -top-2.5 -left-2.5 grid size-5 place-items-center rounded-full font-mono text-[11px] font-semibold', r.text)}
       style={{ background: r.color }}
     >
       {n}
@@ -156,7 +157,7 @@ function Field({
       {...bind}
       className={clsx('flex items-center gap-3 px-4 py-3 transition-opacity', hover !== null && hover !== n && 'opacity-35')}
     >
-      <span className="grid size-5 shrink-0 place-items-center rounded-full font-mono text-[11px] font-semibold text-page" style={{ background: r.color }}>
+      <span className={clsx('grid size-5 shrink-0 place-items-center rounded-full font-mono text-[11px] font-semibold', r.text)} style={{ background: r.color }}>
         {n}
       </span>
       <dt className="w-20 shrink-0 font-mono text-xs text-muted">{name}</dt>

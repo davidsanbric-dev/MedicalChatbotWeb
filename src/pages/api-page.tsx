@@ -16,6 +16,7 @@ import {
 import { lazy, useState, type ReactNode } from 'react';
 import { LayerPage, Showcase } from '@/components/layout/layer-page';
 import type { StoryStep } from '@/components/story/story-scene';
+import { button } from '@/components/ui/button';
 import { Card, Code, CodeBlock, Finding, StepFlow } from '@/components/ui/primitives';
 import { AgentCases } from '@/components/viz/agent-cases';
 import { AnswerModes } from '@/components/viz/answer-modes';
@@ -401,10 +402,7 @@ make eval-retrieval   # retrieval quality, no LLM needed`}
                 )}
               </p>
             </div>
-            <Link
-              to="/chat"
-              className="inline-flex w-fit items-center gap-2 rounded-lg bg-ink px-4 py-2 text-sm font-medium text-page hover:bg-white"
-            >
+            <Link to="/chat" className={button('primary', 'md', 'w-fit')}>
               Ask your own question <ArrowRight className="size-4" />
             </Link>
           </Card>
@@ -483,10 +481,9 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
       aria-pressed={active}
       onClick={onClick}
       className={clsx(
-        'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-sm transition-colors',
-        active ? 'border-transparent text-page' : 'border-line text-ink-2 hover:text-ink',
+        'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3 py-1 text-sm font-medium transition-colors',
+        active ? 'border-transparent bg-primary text-primary-fg' : 'border-line text-ink-2 hover:bg-surface-3 hover:text-ink',
       )}
-      style={active ? { background: AMBER } : undefined}
     >
       {children}
     </button>

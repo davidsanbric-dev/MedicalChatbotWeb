@@ -20,13 +20,13 @@ export function LineageTrace() {
   ];
 
   return (
-    <div className="rounded-2xl border border-line bg-[#0c1219] p-4 sm:p-5">
+    <div className="rounded-lg border border-line bg-surface p-4 shadow-xs sm:p-5">
       <label className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
         Follow
         <select
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-ink focus:border-line-strong focus:outline-none"
+          className="h-9 rounded-md border border-input bg-page px-2.5 text-ink focus:border-ink focus:outline-none"
         >
           {s.conditions.map((x) => (
             <option key={x.name} value={x.name}>
@@ -80,10 +80,10 @@ export function LineageTrace() {
 
 function Node({ icon, color, title, sub, children }: { icon: ReactNode; color: string; title: string; sub: string; children: ReactNode }) {
   return (
-    <li className="relative overflow-hidden rounded-xl border border-line bg-surface p-3.5">
+    <li className="relative overflow-hidden rounded-lg border border-line bg-surface p-3.5">
       <span className="absolute inset-x-0 top-0 h-0.5" style={{ background: color }} />
       <div className="flex items-center gap-2">
-        <span className="grid size-7 place-items-center rounded-lg" style={{ background: `${color}26`, color }}>
+        <span className="grid size-7 place-items-center rounded-md" style={{ background: `${color}26`, color }}>
           {icon}
         </span>
         <span>

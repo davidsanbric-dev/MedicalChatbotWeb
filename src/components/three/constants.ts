@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, type RefObject } from 'react';
 import * as THREE from 'three';
 import { LAYERS, SOURCE } from '@/data/layers';
+import { useTheme, type Theme } from '@/stores/theme-store';
 
 /**
  * One camera angle for every scene: front-left and slightly above, so a row of
@@ -14,18 +15,113 @@ export const VIEW_DIR = new THREE.Vector3(
   Math.cos(AZIMUTH) * Math.cos(ELEVATION),
 );
 
-/** Neutral scene colors (layer colors come from data/layers.ts). */
+/**
+ * Object colors, the same in both themes: things keep their color, like a dark
+ * laptop on a light or a dark desk. Neutral grays, as on the portfolio; station
+ * colors come from data/layers.ts.
+ */
 export const C = {
-  base: '#1a2430',
-  baseGhost: '#141c25',
-  ghost: '#2c3846',
-  paper: '#dde4ec',
-  line: '#9aa6b3',
-  ink: '#e8edf2',
-  dark: '#0d131a',
-  dim: '#243040',
+  paper: '#e4e4e7',
+  line: '#a1a1aa',
+  ink: '#f4f4f5',
+  dark: '#0a0a0a',
   good: '#0ca30c',
+  /** Device bodies: browser title bars, the laptop, screen chips that are off. */
+  device: '#3f3f46',
+  deviceSoft: '#52525b',
+  slate: '#71717a',
+  screen: '#18181b',
+  /** Shapes drawn on a screen (an answer bubble). */
+  panel: '#27272a',
+  silver: '#d4d4d8',
 } as const;
+
+export interface SceneTheme {
+  /** Station slabs, and their faint version for neighbor stations. */
+  base: string;
+  baseGhost: string;
+  /** Neighbor stations' silhouettes. */
+  ghost: string;
+  belt: string;
+  beltStripes: [string, string];
+  /** Rails, posts and stands. */
+  rail: string;
+  /** Flat pads and boards that stand on the floor. */
+  pad: string;
+  board: string;
+  plinth: string;
+  grid: { cell: string; section: string };
+  light: { sky: string; ground: string; hemi: number; key: number; fill: string; fillIntensity: number };
+  shadow: number;
+  /** Dimmed points of the meaning map, and the glow of its points: [every point, highlighted]. */
+  dimPoint: string;
+  pointGlow: [number, number];
+  /** The one thing to look at: the question's point, its links, the lineage threads. */
+  bright: string;
+  brightGlow: number;
+  /** Re-rank bars: relevant but not selected, below the threshold, no candidate. */
+  bar: { soft: string; dim: string; none: string };
+  /** The threshold line and the AI's ring: light amber on dark, the station amber on light. */
+  amberLight: string;
+  /** The safety lamp at rest. */
+  idleLight: string;
+  /** Additive glows only read on a dark floor; the light theme blends normally. */
+  blending: THREE.Blending;
+}
+
+/**
+ * The environment, per theme: the floor, platforms, belts and lights recede into
+ * the page (black or white, as on the portfolio) so the travelling data stands out.
+ */
+export const SCENE_THEME: Record<Theme, SceneTheme> = {
+  dark: {
+    base: '#1c1c1f',
+    baseGhost: '#141416',
+    ghost: '#2e2e33',
+    belt: '#1f1f23',
+    beltStripes: ['#141417', '#2c2c31'],
+    rail: '#3a3a40',
+    pad: '#161618',
+    board: '#222226',
+    plinth: '#232327',
+    grid: { cell: '#1a1a1d', section: '#29292d' },
+    light: { sky: '#ffffff', ground: '#0a0a0a', hemi: 1.25, key: 1.6, fill: '#e4e4e7', fillIntensity: 0.5 },
+    shadow: 0.34,
+    dimPoint: '#202024',
+    pointGlow: [0.08, 0.35],
+    bright: '#ffffff',
+    brightGlow: 1.2,
+    bar: { soft: '#d4d4d8', dim: '#3f3f46', none: '#27272a' },
+    amberLight: '#ffd27a',
+    idleLight: '#e4e4e7',
+    blending: THREE.AdditiveBlending,
+  },
+  light: {
+    base: '#d4d4d8',
+    baseGhost: '#ededf0',
+    ghost: '#dcdce0',
+    belt: '#b4b4bb',
+    beltStripes: ['#a8a8b0', '#d6d6db'],
+    rail: '#8e8e96',
+    pad: '#e4e4e7',
+    board: '#e4e4e7',
+    plinth: '#cfcfd4',
+    grid: { cell: '#ececee', section: '#dcdce0' },
+    light: { sky: '#ffffff', ground: '#c8c8cc', hemi: 1.15, key: 1.5, fill: '#ffffff', fillIntensity: 0.35 },
+    shadow: 0.16,
+    dimPoint: '#d8d8dc',
+    pointGlow: [0, 0.05],
+    bright: '#18181b',
+    brightGlow: 0,
+    bar: { soft: '#a1a1aa', dim: '#dcdce0', none: '#ececee' },
+    amberLight: '#c98500',
+    idleLight: '#71717a',
+    blending: THREE.NormalBlending,
+  },
+};
+
+/** The current theme's scene environment (works inside the canvas too). */
+export const useSceneTheme = () => SCENE_THEME[useTheme()];
 
 export type Vec3 = [number, number, number];
 export interface Bounds {

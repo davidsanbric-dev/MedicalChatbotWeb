@@ -188,13 +188,13 @@ export function WorkerPage() {
               <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2">
                 <div className="flex flex-col">
                   <p className="mb-2 font-mono text-xs text-muted">Before · v5 chunk for Acne</p>
-                  <pre className="flex-1 overflow-x-auto rounded-xl border border-critical/30 bg-[#0d131a] p-4 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap text-ink-2">
+                  <pre className="flex-1 overflow-x-auto rounded-lg border-2 border-critical/50 bg-code p-4 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap text-code-ink">
                     {BEFORE_ACNE}
                   </pre>
                 </div>
                 <div className="flex flex-col">
                   <p className="mb-2 font-mono text-xs text-muted">After · v6 chunk for Acne</p>
-                  <pre className="flex-1 overflow-x-auto rounded-xl border border-good/30 bg-[#0d131a] p-4 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap text-ink-2">
+                  <pre className="flex-1 overflow-x-auto rounded-lg border-2 border-good/50 bg-code p-4 font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap text-code-ink">
                     {afterAcne}
                   </pre>
                 </div>
@@ -227,14 +227,14 @@ uv run pytest`}
         title="The meaning map"
         lead={`All ${fmt.format(s.stages.documents.rows)} passages, placed by meaning. Each dot is one passage; close dots say similar things. Drag to turn it, hover a dot to read it.`}
       >
-        <div className="overflow-hidden rounded-2xl border border-line bg-[#0c1219]">
+        <div className="overflow-hidden rounded-lg border border-line bg-surface shadow-xs">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-line px-4 py-3 text-sm">
             <label className="flex items-center gap-2 text-ink-2">
               Light up
               <select
                 value={focus}
                 onChange={(e) => setFocus(e.target.value)}
-                className="rounded-lg border border-line bg-surface-2 px-2.5 py-1.5 text-ink focus:border-line-strong focus:outline-none"
+                className="h-9 rounded-md border border-input bg-page px-2.5 text-ink focus:border-ink focus:outline-none"
               >
                 <option value="">Nothing</option>
                 {s.conditions.map((c) => (
