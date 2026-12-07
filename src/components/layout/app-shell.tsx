@@ -115,8 +115,9 @@ export function AppShell() {
             as an end-to-end AI engineering portfolio project.
           </p>
           <p className="text-xs text-muted">
-            Educational demo. Content is scraped from a public telehealth site and is not medical advice;
-            always consult a qualified professional. Page data comes from a database snapshot taken{' '}
+            Educational demo, not medical advice; always consult a qualified professional. Not affiliated with or
+            endorsed by Amwell. Condition content comes from patients.amwell.com and is used only for this
+            non-commercial educational demo. Page data comes from a database snapshot taken{' '}
             {new Date(snapshot.meta.generatedAt).toLocaleDateString('en-US', { dateStyle: 'medium' })}.
           </p>
         </div>
