@@ -53,7 +53,7 @@ function stageText(m: ChatMessage) {
     case 'found':
       return m.passages
         ? `Found ${m.passages} relevant passage${m.passages > 1 ? 's' : ''} — composing the answer…`
-        : 'No matching passages — answering with general guidance…';
+        : 'No matching passages in the knowledge base — composing the reply…';
     default:
       return 'Thinking…';
   }
