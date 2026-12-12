@@ -26,7 +26,7 @@ const MODES: {
     loops: true,
     traits: [
       'Searches, lists its topics, or calls a person',
-      'Names the conditions its answer comes from',
+      'Links the condition pages its answer comes from',
       'Shows each step live; the answer arrives whole',
     ],
     cta: 'Try the agent',

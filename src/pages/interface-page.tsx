@@ -26,7 +26,7 @@ const STEPS: StoryStep[] = [
   {
     title: 'See where it came from',
     term: 'answer + sources · token streaming',
-    caption: 'The answer names the conditions it came from. In Classic mode it is written out word by word as the AI produces it.',
+    caption: 'Under the agent’s answer, links open the condition pages it came from. In Classic mode it is written out word by word as the AI produces it.',
   },
   {
     title: 'Take the tour',
