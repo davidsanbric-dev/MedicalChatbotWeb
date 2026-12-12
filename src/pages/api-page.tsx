@@ -160,7 +160,7 @@ export function ApiPage() {
                 </Finding>
                 <Finding tone="info" title="Retrieval is one of its tools">
                   <Code>search_knowledge_base</Code> runs the classic pipeline’s search and double-check, and returns
-                  numbered passages labelled with their condition, so the answer can name its sources.
+                  passages labelled with their condition, so the answer can name its sources.
                 </Finding>
                 <Finding tone="info" title="A handoff is a ticket">
                   <Code>request_human_handoff</Code> writes a <Code>handoff_requests</Code> row, the stand-in for a CRM or
